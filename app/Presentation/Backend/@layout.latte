@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{include title|stripHtml|trim} | Administrace skucharkou.cz</title>
+	<link rel="stylesheet" href="{$basePath}/css/administration.css">
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-inner">
+			<a n:href=":Frontend:Home:default" class="site-link">skucharkou.cz</a>
+			<nav n:if="$user->isLoggedIn()" aria-label="Administrace">
+				<a n:href=":Backend:Users:default">Uživatelé</a>
+				<form n:name="logoutForm"><button n:name="logout">Odhlásit se</button></form>
+			</nav>
+		</div>
+	</header>
+	<main>
+		<div n:foreach="$flashes as $flash" class="flash" role="status">{$flash->message}</div>
+		{include content}
+	</main>
+</body>
+</html>

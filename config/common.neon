@@ -1,0 +1,39 @@
+# see https://doc.nette.org/en/configuring
+
+parameters:
+
+
+application:
+	errorPresenter:
+		4xx: Error:Error4xx
+		5xx: Error:Error5xx
+	mapping: App\Presentation\*\**Presenter
+
+
+database:
+	dsn: 'mysql:host=127.0.0.1;dbname=skucharkou_cz;charset=utf8mb4'
+	debugger: no
+	options:
+		lazy: yes
+
+
+session:
+	name: skucharkou_session
+	savePath: %tempDir%
+	useStrictMode: yes
+
+
+security:
+	authentication:
+		expiration: 30 minutes
+		persistIdentity: no
+
+
+latte:
+	strictParsing: yes
+
+
+di:
+	export:
+		parameters: no
+		tags: no

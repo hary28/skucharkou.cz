@@ -1,0 +1,8 @@
+/vendor/
+/auth.json
+/config/local.neon
+
+/log/*
+!/log/.gitignore
+/temp/*
+!/temp/.gitignore

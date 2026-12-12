@@ -1,0 +1,13 @@
+services:
+	- App\Core\RouterFactory::createRouter
+	- App\Model\Admin\AdminAuthenticator
+	security.passwords: Nette\Security\Passwords::argon2id(65536, 4, 1)
+
+
+search:
+	-	in: %appDir%
+		classes:
+			- *Facade
+			- *Factory
+			- *Repository
+			- *Service
