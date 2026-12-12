@@ -1,0 +1,1 @@
+# skucharkou.cz
