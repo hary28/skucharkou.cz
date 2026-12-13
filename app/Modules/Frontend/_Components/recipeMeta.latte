@@ -1,0 +1,14 @@
+<div class="meta">
+	<span>
+		<svg viewBox="0 0 24 24" aria-hidden="true">
+			<circle cx="12" cy="12" r="9"/>
+			<path d="M12 7v5l3 2"/>
+		</svg>
+		{$recipe->preparation_minutes} min
+	</span>
+	{var $difficulty = App\Model\Recipe\RecipeDifficulty::cardLabel($recipe->difficulty)}
+	<span n:if="$difficulty" class="card-difficulty" data-level="{$recipe->difficulty}" title="Náročnost">
+		<svg class="ui-icon" aria-hidden="true"><use href="{('difficulty')|svg}"></use></svg>
+		{$difficulty}
+	</span>
+</div>

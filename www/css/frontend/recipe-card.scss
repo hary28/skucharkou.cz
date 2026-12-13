@@ -1,0 +1,74 @@
+.card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+
+	.open {
+		display: block;
+		width: 100%;
+		margin-bottom: auto;
+		text-align: left;
+		color: inherit;
+		text-decoration: none;
+
+		&:hover img {
+			filter: brightness(0.91);
+		}
+	}
+	img, .recipe-card-placeholder {
+		aspect-ratio: 1.42;
+		border-radius: 19px;
+		transition: filter 0.25s;
+	}
+	.recipe-card-placeholder {
+		background: #e1eedc;
+	}
+	h2, h3 {
+		font-size: 23px;
+		line-height: 1.15;
+		margin: 13px 0 0;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.round {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		width: 36px;
+		height: 36px;
+	}
+	.meta {
+		margin: 0;
+		padding-top: 10px;
+		gap: 6px 16px;
+	}
+	.note {
+		font-size: 14px;
+		color: #57735c;
+	}
+
+	@media (max-width: 700px) {
+		h2, h3 {
+			margin-top: 10px;
+			font-size: clamp(17px, 4.6vw, 20px);
+		}
+		.meta {
+			padding-top: 8px;
+			font-size: 13px;
+			column-gap: 8px;
+		}
+		img, .recipe-card-placeholder {
+			aspect-ratio: 1.05;
+		}
+		.round {
+			right: 6px;
+			top: 6px;
+			width: 30px;
+			height: 30px;
+		}
+		svg {
+			width: 17px;
+		}
+	}
+}

@@ -1,0 +1,11 @@
+<div class="wrap">
+	<div n:class="category-hero, !empty($category->image_path) ? category-hero-photo">
+		<div class="category-intro">
+			<a n:if="!empty($parentCategory)" class="recipe-back" n:href="category, slug: $parentCategory->slug"><svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg> {$parentCategory->name}</a>
+			<a n:if="isset($searchValue)" class="recipe-back" n:href=":Frontend:Home:default"><svg class="ui-icon" aria-hidden="true"><use href="{('close')|svg}"></use></svg> Zrušit výběr</a>
+			<h1>{$heading}</h1>
+			<p n:if="!empty($description)">{$description}</p>
+		</div>
+		<img n:if="!empty($category->image_path)" class="plate" src="{$basePath}/{$category->image_path|imageGenerator:false, 600, 600}" alt="" fetchpriority="high">
+	</div>
+</div>

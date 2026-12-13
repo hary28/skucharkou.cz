@@ -1,0 +1,41 @@
+{var $currentPage = $paginator->page ?? $page}
+{var $lastPage = $paginator->pageCount ?? null}
+{var $morePages = $lastPage !== null ? $currentPage < $lastPage : $hasMore}
+
+<nav n:if="$currentPage > 1 || $morePages" class="catalog-pages" aria-label="Stránkování" data-page="{$currentPage}">
+	{if $morePages}
+		{include 'loadMore.latte', nextUrl: $presenter->link('this', ['page' => $currentPage + 1])}
+	{/if}
+	<span role="status">
+		{if $lastPage !== null}
+			Strana {$currentPage} z {$lastPage} · Celkem {$paginator->itemCount|number:0, ',', ' '}
+		{else}
+			Strana {$currentPage}
+		{/if}
+	</span>
+	<div class="catalog-numbers">
+		<a n:if="$currentPage > 1" n:href="this, page: $currentPage - 1" rel="prev" aria-label="Předchozí stránka"><svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg></a>
+		{if $lastPage !== null}
+			{var $numbers = $lastPage <= 7
+				? range(1, $lastPage)
+				: array_unique([1, max(1, $currentPage - 1), $currentPage, min($lastPage, $currentPage + 1), $lastPage])}
+			{var $previous = 0}
+			{foreach $numbers as $number}
+				<span n:if="$number > $previous + 1" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="{('dots')|svg}"></use></svg></span>
+				{if $number === $currentPage}
+					<span aria-current="page">{$number}</span>
+				{else}
+					<a n:href="this, page: $number" aria-label="Strana {$number}">{$number}</a>
+				{/if}
+				{var $previous = $number}
+			{/foreach}
+		{else}
+			<a n:if="$currentPage > 2" n:href="this, page: 1" aria-label="Strana 1">1</a>
+			<span n:if="$currentPage > 3" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="{('dots')|svg}"></use></svg></span>
+			<a n:if="$currentPage > 1" n:href="this, page: $currentPage - 1" aria-label="Strana {$currentPage - 1}">{$currentPage - 1}</a>
+			<span aria-current="page">{$currentPage}</span>
+			<a n:if="$morePages" n:href="this, page: $currentPage + 1" aria-label="Strana {$currentPage + 1}">{$currentPage + 1}</a>
+		{/if}
+		<a n:if="$morePages" n:href="this, page: $currentPage + 1" aria-label="Další stránka"><svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg></a>
+	</div>
+</nav>

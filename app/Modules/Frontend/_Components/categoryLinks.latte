@@ -1,0 +1,5 @@
+<a data-category-id="{$category->id}" n:foreach="$categories as $category" n:href=":Frontend:Catalog:category, slug: $category->slug">
+	<img n:if="$category->icon !== null" class="foodIcon" alt="" src="{$basePath}/assets/frontend/icons/{$category->icon}.webp?v=2">
+	<img n:if="$category->icon === null && $category->image_path" alt="" loading="lazy" src="{$basePath}/{$category->image_path|imageGenerator:true, 100, 100}">
+	{$category->name}
+</a>

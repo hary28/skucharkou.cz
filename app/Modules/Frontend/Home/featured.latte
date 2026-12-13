@@ -1,0 +1,29 @@
+<div id="hero" n:if="$sections['featured']">
+	{foreach $sections['featured'] as $recipe}
+		<article n:attr="hidden: !$iterator->first">
+			<small>
+				<svg class="recipe-of-day-icon" aria-hidden="true"><use href="{('chef-hat')|svg}"></use></svg>
+				RECEPT DNE
+			</small>
+			<h2 class="featured-title">{$recipe->title}</h2>
+			<p n:if="$recipe->description">{$recipe->description}</p>
+			{include '../_Components/recipeMeta.latte', recipe: $recipe}
+			<a class="cta" n:href=":Frontend:Recipe:detail, slug: $recipe->slug">
+				Zobrazit recept
+				<svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
+			</a>
+			<div n:if="count($sections['featured']) > 1" class="flex slider" hidden>
+				<button type="button" class="round" aria-label="Předchozí recept" data-step="-1">
+					<svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg>
+				</button>
+				<button type="button" class="round" aria-label="Další recept" data-step="1">
+					<svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
+				</button>
+			</div>
+		</article>
+		<div n:class="featured-picture, !$recipe->image_path ? picture-empty" n:attr="hidden: !$iterator->first">
+			<img n:if="$recipe->image_path" src="{$basePath}/{$recipe->image_path|imageGenerator:false, 600, 600}" alt="" loading="{$iterator->first ? 'eager' : 'lazy'}">
+			{include '../_Components/recipeFavorite.latte', recipe: $recipe}
+		</div>
+	{/foreach}
+</div>

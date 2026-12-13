@@ -1,0 +1,1753 @@
+{
+  "axe": "4.14.1",
+  "edge": "158.0.4370.61",
+  "results": [
+    {
+      "name": "banner",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 22,
+          "targets": [
+            "article:nth-child(1) > small",
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 45,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "cookie settings",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 23,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "home",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 22,
+          "targets": [
+            "article:nth-child(1) > small",
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 44,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "recepty",
+      "path": "/recepty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "nejnovejsi-recepty",
+      "path": "/nejnovejsi-recepty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "kategorie/dezerty",
+      "path": "/kategorie/dezerty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "a[href$=\"vanilkove-rohlicky\"] > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"suroviny\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "inspirace/pro-deti",
+      "path": "/inspirace/pro-deti",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "suroviny",
+      "path": "/suroviny",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "/surovina/brambor-20",
+      "path": "/surovina/brambor-20",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "hledat?q=pol",
+      "path": "/hledat?q=pol",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "hledat?q=xyzxyz",
+      "path": "/hledat?q=xyzxyz",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 34,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "clanky",
+      "path": "/clanky",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "/clanek/dynova-polevka-s-vyraznejsi-chuti-3",
+      "path": "/clanek/dynova-polevka-s-vyraznejsi-chuti-3",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "zasady-cookies",
+      "path": "/zasady-cookies",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "prihlaseni",
+      "path": "/prihlaseni",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "empty-table-header",
+          "count": 1,
+          "targets": [
+            "tr:nth-child(3) > th"
+          ],
+          "message": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 43,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "nenalezeno",
+      "path": "/nenalezeno",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 34,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "tipy-pro-vas?seed=15",
+      "path": "/tipy-pro-vas?seed=15",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"suroviny\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 39,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "co-mam-v-lednici?include%5B%5D=sul",
+      "path": "/co-mam-v-lednici?include%5B%5D=sul",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"suroviny\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 39,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "oblibene",
+      "path": "/oblibene",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 37,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 43,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "gallery",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 17,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "search dialog",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 8,
+          "targets": [
+            "#search-title",
+            "em",
+            "#q",
+            "button[aria-label=\"Hledat\"] > span",
+            "a[href$=\"snidane\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 30,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "dialog suggestions",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 13,
+          "targets": [
+            "#search-title",
+            "em",
+            "#q",
+            "button[aria-label=\"Hledat\"] > span",
+            "div[aria-label=\"Suroviny\"] > .search-suggestion-heading[aria-hidden=\"true\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 33,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "pagination",
+      "path": "/tipy-pro-vas?seed=15",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 25,
+          "targets": [
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"suroviny\"]",
+            "nav[aria-label=\"Hlavní navigace\"] > a[href$=\"clanky\"]",
+            ".footLinks > div:nth-child(1) > p"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 39,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "categories",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 28,
+          "targets": [
+            "h1",
+            "em",
+            "#q",
+            "button[aria-label=\"Hledat\"] > span",
+            "#pantry"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 47,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "guide",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 22,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "step 2",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 19,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "step 3",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 22,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "pantry",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 26,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "pantry selected",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 26,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "home suggestions",
+      "path": "/",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 3,
+          "targets": [
+            "#search-suggestions",
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 22,
+          "targets": [
+            "article:nth-child(1) > small",
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 48,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "favorites saved",
+      "path": "/oblibene",
+      "width": 1366,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        },
+        {
+          "rule": "label-content-name-mismatch",
+          "count": 1,
+          "targets": [
+            "#fav"
+          ],
+          "message": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 26,
+          "targets": [
+            "nav > a[href$=\"recepty\"]",
+            "a[data-category-trigger=\"\"]",
+            "nav > a[href$=\"suroviny\"]",
+            "nav > a[href$=\"clanky\"]",
+            "span[data-favorite-count=\"\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 38,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "banner",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 45,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "cookie settings",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 4,
+          "targets": [
+            "p:nth-child(6)",
+            "form[method=\"dialog\"] > a[href$=\"zasady-cookies\"]",
+            "#cookie-save",
+            "form[method=\"dialog\"] > .cookie-actions > .cta[data-cookie-choice=\"no\"][type=\"button\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 23,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "home",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 44,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "recepty",
+      "path": "/recepty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "nejnovejsi-recepty",
+      "path": "/nejnovejsi-recepty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "kategorie/dezerty",
+      "path": "/kategorie/dezerty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "a[href$=\"vanilkove-rohlicky\"] > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "inspirace/pro-deti",
+      "path": "/inspirace/pro-deti",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "suroviny",
+      "path": "/suroviny",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "/surovina/brambor-20",
+      "path": "/surovina/brambor-20",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "hledat?q=pol",
+      "path": "/hledat?q=pol",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "hledat?q=xyzxyz",
+      "path": "/hledat?q=xyzxyz",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "clanky",
+      "path": "/clanky",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "/clanek/dynova-polevka-s-vyraznejsi-chuti-3",
+      "path": "/clanek/dynova-polevka-s-vyraznejsi-chuti-3",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "zasady-cookies",
+      "path": "/zasady-cookies",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 36,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "prihlaseni",
+      "path": "/prihlaseni",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "empty-table-header",
+          "count": 1,
+          "targets": [
+            "tr:nth-child(3) > th"
+          ],
+          "message": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 44,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "nenalezeno",
+      "path": "/nenalezeno",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 35,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "tipy-pro-vas?seed=15",
+      "path": "/tipy-pro-vas?seed=15",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 40,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "co-mam-v-lednici?include%5B%5D=sul",
+      "path": "/co-mam-v-lednici?include%5B%5D=sul",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 40,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "oblibene",
+      "path": "/oblibene",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "div:nth-child(2) > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 38,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 44,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "gallery",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 17,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "search dialog",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 30,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "dialog suggestions",
+      "path": "/recept/pappardelle-s-pecenymi-rajcaty",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 1,
+          "targets": [
+            "#search-option-6"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ],
+      "passed": 33,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "pagination",
+      "path": "/tipy-pro-vas?seed=15",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            "article:nth-child(1) > .open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 40,
+      "spacingOverflow": 0
+    },
+    {
+      "name": "mobile menu",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "rule": "target-size",
+          "count": 2,
+          "targets": [
+            "#q",
+            "button[aria-label=\"Hledat\"]"
+          ],
+          "message": "Fix any of the following:\n  Target has insufficient size because it is partially obscured (smallest space is 193.6px by 6px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 27,
+          "targets": [
+            "h1",
+            "em",
+            "#q",
+            "button[aria-label=\"Hledat\"] > span",
+            "#pantry"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 44,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "categories",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 2,
+          "targets": [
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 32,
+          "targets": [
+            "h1",
+            "em",
+            "#q",
+            "button[aria-label=\"Hledat\"] > span",
+            "#pantry"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ],
+      "passed": 45,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "guide",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 23,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "step 2",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 19,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "step 3",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 23,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "pantry",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 26,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "pantry selected",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [],
+      "review": [],
+      "passed": 26,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "home suggestions",
+      "path": "/",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "region",
+          "count": 3,
+          "targets": [
+            "#search-suggestions",
+            "h1",
+            ".quick"
+          ],
+          "message": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 21,
+          "targets": [
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]",
+            "div:nth-child(2) > a[href$=\"/#categories\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 48,
+      "spacingOverflow": 27
+    },
+    {
+      "name": "favorites saved",
+      "path": "/oblibene",
+      "width": 320,
+      "overflow": 0,
+      "violations": [
+        {
+          "rule": "heading-order",
+          "count": 1,
+          "targets": [
+            ".open > h3"
+          ],
+          "message": "Fix any of the following:\n  Heading order invalid"
+        },
+        {
+          "rule": "label-content-name-mismatch",
+          "count": 1,
+          "targets": [
+            "#fav"
+          ],
+          "message": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        }
+      ],
+      "review": [
+        {
+          "rule": "color-contrast",
+          "count": 22,
+          "targets": [
+            "span[data-favorite-count=\"\"]",
+            ".footLinks > div:nth-child(1) > p",
+            ".footHeart",
+            "div:nth-child(2) > h3",
+            "div:nth-child(2) > a[href$=\"recepty\"]"
+          ],
+          "message": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element"
+        }
+      ],
+      "passed": 39,
+      "spacingOverflow": 0
+    }
+  ]
+}

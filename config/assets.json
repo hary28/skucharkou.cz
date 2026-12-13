@@ -1,0 +1,104 @@
+{
+  "build": [
+    "config/assets.json",
+    "app/Core/AssetBuildService.php",
+    "composer.lock"
+  ],
+  "frontendCss": [
+    "www/css/frontend/base.scss",
+    "www/css/frontend/home/layout.scss",
+    "www/css/frontend/header-base.scss",
+    "www/css/frontend/home/intro.scss",
+    "www/css/frontend/home/sections.scss",
+    "www/css/frontend/home/categories.scss",
+    "www/css/frontend/header.scss",
+    "www/css/frontend/articles.scss",
+    "www/css/frontend/header-responsive.scss",
+    "www/css/frontend/footer.scss",
+    "www/css/frontend/cookies.scss",
+    "www/css/frontend/spacing.scss",
+    "www/css/frontend/home/featured.scss",
+    "www/css/frontend/recipe-card.scss",
+    "www/css/frontend/load-more.scss",
+    "www/css/frontend/recipe-detail.scss",
+    "www/css/frontend/home/search.scss",
+    "www/css/frontend/home/recipe-guide.scss",
+    "www/css/frontend/home/pantry.scss",
+    "www/css/frontend/catalog.scss",
+    "www/css/frontend/not-found.scss",
+    "www/css/frontend/header-search.scss",
+    "www/css/frontend/recipe-print.scss"
+  ],
+  "frontendShared": [
+    "www/js/frontend/cookies.js",
+    "www/js/frontend/recipe-preferences.js",
+    "www/js/frontend/site-navigation.js",
+    "www/js/frontend/catalog.js",
+    "www/js/frontend/pagination.js",
+    "www/js/frontend/search.js",
+    "www/js/frontend/home/dialog.js",
+    "www/js/frontend/home/recipe-guide.js",
+    "www/js/frontend/home/pantry.js",
+    "www/js/frontend/stored-cards.js"
+  ],
+  "frontendHome": [
+    "www/js/frontend/home/page.js"
+  ],
+  "frontendDetail": [
+    "www/js/frontend/recipe-detail.js"
+  ],
+  "adminLibraries": [
+    "www/css/libs/quill.snow.css",
+    "www/css/libs/bootstrap-admin.css"
+  ],
+  "adminCss": [
+    "www/css/admin/theme.scss",
+    "www/css/admin/cards-and-lists.scss",
+    "www/css/admin/forms.scss",
+    "www/css/admin/recipes/rich-text.scss",
+    "www/css/admin/recipes/fields.scss",
+    "www/css/admin/form-controls.scss",
+    "www/css/admin/layout.scss",
+    "www/css/admin/dashboard.scss",
+    "www/css/admin/search-page.scss",
+    "www/css/admin/modals.scss",
+    "www/css/admin/search-dialog.scss",
+    "www/css/admin/responsive-layout.scss",
+    "www/css/admin/icons.scss",
+    "www/css/admin/account-menu.scss",
+    "www/css/admin/editor-dialog.scss",
+    "www/css/admin/catalogs.scss",
+    "www/css/admin/recipes/editor.scss",
+    "www/css/admin/recipes/photos.scss",
+    "www/css/admin/validation.scss",
+    "www/css/admin/recipes/actions.scss",
+    "www/css/admin/status-toast.scss",
+    "www/css/admin/recipes/publication.scss",
+    "www/css/admin/sort-controls.scss",
+    "www/css/admin/recipes/steps.scss",
+    "www/css/admin/recipes/responsive.scss"
+  ],
+  "adminTheme": [
+    "www/js/admin/theme.js"
+  ],
+  "adminCommon": [
+    "www/js/libs/bootstrap-admin.js",
+    "www/js/admin/validation.js",
+    "www/js/admin/layout.js",
+    "www/js/admin/categories.js",
+    "www/js/admin/pagination.js",
+    "www/js/admin/editor-dialog.js",
+    "www/js/admin/search-dialog.js",
+    "www/js/admin/sort-controls.js",
+    "www/js/admin/units/order.js"
+  ],
+  "adminEditor": [
+    "www/js/libs/quill.js",
+    "www/js/admin/recipes/delete-confirmation.js",
+    "www/js/admin/recipes/photos.js",
+    "www/js/admin/recipes/ingredients.js",
+    "www/js/admin/recipes/rich-text.js",
+    "www/js/admin/recipes/procedure.js",
+    "www/js/admin/recipes/editor.js"
+  ]
+}

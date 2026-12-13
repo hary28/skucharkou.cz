@@ -1,0 +1,32 @@
+<aside id="cookie-banner" aria-labelledby="cookie-title" hidden>
+	<div>
+		<h2 id="cookie-title">Máte rádi sušenky?</h2>
+		<p>
+			Nezbytné cookies zajišťují chod webu. S vaším souhlasem měříme návštěvnost
+			pomocí Google Analytics.
+			<a n:href=":Frontend:Home:cookies">Více o cookies</a>
+		</p>
+	</div>
+	<div class="cookie-actions">
+		<button type="button" class="cta" data-cookie-choice="yes">Přijmout vše</button>
+		<button type="button" class="cta" data-cookie-choice="no">Odmítnout vše</button>
+		<button type="button" data-cookie-settings aria-haspopup="dialog">Nastavení</button>
+	</div>
+</aside>
+<dialog id="cookie-settings" aria-labelledby="cookie-heading">
+	<form method="dialog">
+		<button type="submit" class="round" aria-label="Zavřít">
+			<svg class="ui-icon" aria-hidden="true"><use href="{('close')|svg}"></use></svg>
+		</button>
+		<h2 id="cookie-heading">Nastavení cookies</h2>
+		<label><input type="checkbox" checked disabled> Nezbytné cookies</label>
+		<p>Zajišťují přihlášení, ochranu formulářů a uložení vaší volby.</p>
+		<label><input id="cookie-analytics" type="checkbox"> Analytické cookies</label>
+		<p>Google Analytics nám pomáhá zjistit, které stránky čtete.</p>
+		<a n:href=":Frontend:Home:cookies">Zásady používání cookies</a>
+		<div class="cookie-actions">
+			<button type="button" class="cta" id="cookie-save">Uložit volbu</button>
+			<button type="button" class="cta" data-cookie-choice="no">Odmítnout vše</button>
+		</div>
+	</form>
+</dialog>

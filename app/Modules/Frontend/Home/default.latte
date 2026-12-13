@@ -1,0 +1,85 @@
+{block content}
+	<main id="content" tabindex="-1" data-catalog-favorites="{link :Frontend:Recipe:favorite}">
+		{include suggestions}
+		<div class="wrap">
+			<div id="intro">
+				<img class="plate left" src="{$basePath}/assets/frontend/1.jpg" alt="">
+				<img class="plate right" src="{$basePath}/assets/frontend/3.jpg" alt="">
+				<h1>Co dnes <em>uvaříme?</em></h1>
+
+				<div id="search">
+					{include '../_Components/search.latte'}
+
+					<div class="tools">
+						<button type="button" id="pantry" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="{('fridge')|svg}"></use></svg> Co mám v lednici?</button>
+						<button type="button" id="guide" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="{('bulb')|svg}"></use></svg> Nevím, co uvařit</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="quick">
+			{var $icons = ['do-30-minut' => 'clock', 'bez-masa' => 'leaf', 'levne-vareni' => 'wallet']}
+			<a n:foreach="App\Model\Recipe\RecipeRepository::QuickTips as $slug => $label" n:href=":Frontend:Catalog:inspiration, slug: $slug"><svg class="ui-icon" aria-hidden="true"><use href="{$icons[$slug]|svg}"></use></svg> {$label}</a>
+			<a n:href=":Frontend:Catalog:category, slug: 'dezerty'"><svg class="ui-icon" aria-hidden="true"><use href="{('cake')|svg}"></use></svg> Něco sladkého</a>
+			<a n:href="randomRecipe"><svg class="ui-icon" aria-hidden="true"><use href="{('dice')|svg}"></use></svg> Překvap mě</a>
+		</div>
+
+		{include 'featured.latte'}
+		<section id="season" n:if="$sections['season']">
+			<div class="row"><h2>{$sections['title']}</h2></div>
+			{include recipeGrid, items: $sections['season']}
+		</section>
+		{define recipeGrid, $items}
+			<div class="grid">
+				{foreach $items as $recipe}
+					{include '../_Components/recipeCard.latte', recipe: $recipe, nested: true}
+				{/foreach}
+			</div>
+		{/define}
+		<section id="categories">
+			<div class="row"><h2>Na co máte chuť?</h2></div>
+			<div class="circles">
+				{include '../_Components/categoryLinks.latte', categories: $menuCategories}
+			</div>
+		</section>
+		<section id="ingredients">
+			<div class="row">
+				<h2>Vařte podle suroviny</h2>
+				<a class="section-link" n:href=":Frontend:Catalog:ingredients">Všechny suroviny <svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg></a>
+			</div>
+			<div class="circles">
+				{include '../_Components/categoryLinks.latte', categories: $ingredientCategories}
+			</div>
+		</section>
+		{define recipeSection, $id, $title, $label, $url, $items}
+			<section id="{$id}" class="recipe-section" n:if="$items">
+				<div class="row">
+					<h2>{$title}</h2>
+					<a class="section-link" href="{$url}">
+						{$label}
+						<svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
+					</a>
+				</div>
+				{include recipeGrid, items: $items}
+			</section>
+		{/define}
+		{include recipeSection, 'popular', 'Tipy k vyzkoušení', 'Všechny recepty', $presenter->link(':Frontend:Catalog:all'), $sections['popular']}
+		{include recipeSection, 'latest', 'Nejnovější recepty', 'Další nejnovější recepty', $presenter->link(':Frontend:Catalog:latest'), $sections['latest']}
+		<section>
+			<div class="row">
+				<h2>Inspirace pro každý den</h2>
+			</div>
+			<div class="grid situ" id="situ">
+				<a n:foreach="App\Model\Recipe\RecipeRepository::DailyInspiration as $slug => $label" n:href=":Frontend:Catalog:inspiration, slug: $slug">{$label}</a>
+			</div>
+		</section>
+		<section id="recent" data-recent-cards="{link recipeCards, nested: true}" hidden>
+			<div class="row"><h2>Naposledy prohlížené</h2></div>
+			<div class="grid"></div>
+		</section>
+	</main>
+
+	{include '../_Components/pantryDialog.latte'}
+	{include '../_Components/guideDialog.latte'}
+{/block}

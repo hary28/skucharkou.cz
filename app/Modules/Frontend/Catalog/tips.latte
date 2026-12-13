@@ -1,0 +1,26 @@
+{block content}
+	<main id="content" tabindex="-1" class="catalog category-page tips-page">
+		<div class="wrap">
+			<div class="category-hero">
+				<div class="category-intro">
+					<h1>{$heading}</h1>
+					{ifset $include}
+						<p n:if="$include">Mám doma: {implode(', ', $include)}</p>
+						<p n:if="$exclude">Bez: {implode(', ', $exclude)}</p>
+						<button type="button" class="cta" data-edit-pantry>Upravit suroviny</button>
+					{else}
+						<p>{$selection}</p>
+						<button type="button" class="cta" data-edit-guide>Upravit výběr</button>
+					{/ifset}
+				</div>
+			</div>
+		</div>
+		{include 'cards.latte'}
+		<p n:if="!$recipes">Pro tento výběr jsme nenašli žádné recepty. Zkuste upravit výběr.</p>
+		{include '../_Components/pagination.latte'}
+	</main>
+	{ifset $include}
+		{include '../_Components/pantryDialog.latte'}
+	{/ifset}
+	{include '../_Components/guideDialog.latte'}
+{/block}

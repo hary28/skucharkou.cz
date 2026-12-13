@@ -1,0 +1,280 @@
+:root {
+	--space: clamp(34px, 4vw, 52px);
+	--gutter: clamp(16px, 2.6vw, 36px);
+	--gap: clamp(14px, 1.7vw, 24px);
+}
+header .logo,
+header #fav,
+.quick a,
+.tools button,
+.meta span,
+.footHeart,
+.footBar .back-top,
+.footBar button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+header #fav,
+.quick a,
+.tools button,
+.footHeart,
+.footBar .back-top,
+.footBar button {
+	gap: 8px;
+}
+header #fav svg,
+.quick svg,
+.tools svg,
+footer .footHeart svg,
+.footBar span {
+	margin: 0;
+}
+header .logo {
+	margin-top: -3px;
+}
+.quick {
+	margin: 40px 0 28px;
+	gap: 12px;
+
+	a, button {
+		white-space: nowrap;
+		flex-shrink: 0;
+	}
+}
+main section {
+	margin: var(--space) 0 0;
+	scroll-margin-top: 24px;
+}
+.row {
+	flex-wrap: wrap;
+	overflow-wrap: anywhere;
+	margin-bottom: clamp(16px, 2vw, 24px);
+
+	h2 {
+		line-height: 1.13;
+		text-wrap: balance;
+	}
+	button {
+		flex-shrink: 0;
+		white-space: nowrap;
+	}
+}
+.row .section-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	color: #245338;
+	font-size: clamp(14px, 1.2vw, 16px);
+	font-weight: 650;
+	line-height: 1.4;
+	text-decoration: none;
+
+	&:hover, &:focus-visible {
+		color: #b7401a;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}
+#hero article,
+#season {
+	padding: var(--gutter);
+}
+#hero article {
+	align-self: center;
+}
+#hero h1 {
+	margin: 16px 0 12px;
+	text-wrap: balance;
+}
+#hero .meta {
+	margin: 18px 0 24px;
+}
+.meta span {
+	gap: 6px;
+}
+.meta svg {
+	margin: 0;
+}
+.slider .round:nth-child(2) {
+	margin-right: 0;
+}
+#hero .cta,
+.slider {
+	vertical-align: middle;
+}
+.grid {
+	column-gap: var(--gap);
+	row-gap: 24px;
+}
+#categories {
+	margin-bottom: 0;
+}
+#categories .row,
+#ingredients .row {
+	margin-bottom: 16px;
+}
+#ingredients {
+	margin-top: 30px;
+	padding-top: 34px;
+}
+.circles :is(button, a) {
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	gap: 12px;
+	padding: 8px 0;
+}
+.circles .foodIcon {
+	margin: 0;
+}
+footer {
+	margin-top: calc(var(--space) + 18px);
+}
+.footLinks {
+	padding: 44px 0 32px;
+
+	h2 {
+		line-height: 1.2;
+		margin-bottom: 10px;
+	}
+}
+.footBrand {
+	margin-bottom: 14px;
+}
+.footBar {
+	padding: 14px 0;
+}
+@media (min-width: 701px) and (max-width: 980px) {
+	.quick {
+		gap: 7px;
+
+		a, button {
+			padding: 12px 1.25vw;
+			font-size: 14px;
+			gap: 5px;
+		}
+		svg {
+			width: 17px;
+		}
+	}
+	#hero article {
+		padding: 24px;
+	}
+	#hero .cta {
+		padding: 14px 16px;
+	}
+	#hero .cta svg {
+		margin-left: 8px;
+	}
+	#hero .slider {
+		display: inline-flex;
+		margin-left: 10px;
+		gap: 6px;
+	}
+	#hero .slider .round {
+		height: 32px;
+		width: 32px;
+	}
+	.circles {
+		row-gap: 18px;
+	}
+}
+@media (max-width: 900px) {
+	.footLinks {
+		padding: 34px 0 24px;
+		row-gap: 22px;
+	}
+}
+@media (max-width: 700px) {
+	header #fav {
+		gap: 0;
+	}
+	header #burger {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+	}
+	.quick {
+		margin: 32px 0 20px;
+		gap: 8px;
+	}
+	#hero article {
+		width: 100%;
+		padding: 20px;
+	}
+	#hero h1 {
+		margin: 12px 0;
+		font-size: clamp(29px, 8.5vw, 36px);
+	}
+	#hero .meta {
+		margin: 14px 0 18px;
+	}
+	#season {
+		padding: 16px;
+		border-radius: 20px;
+
+		.grid {
+			gap: 20px 12px;
+		}
+	}
+	#ingredients {
+		margin-top: 22px;
+		padding-top: 26px;
+	}
+	.circles :is(button, a) {
+		gap: 8px;
+		padding: 5px 0;
+	}
+	.recipe-section .row {
+		gap: 8px;
+	}
+	.footLinks {
+		padding: 30px 0 22px;
+		gap: 18px 12px;
+
+		h2 {
+			margin-bottom: 4px;
+		}
+	}
+	.footBar {
+		padding: 9px 0;
+	}
+}
+@media (max-width: 370px) {
+	#hero article {
+		padding: 16px;
+	}
+	#hero .cta {
+		font-size: 14px;
+		padding: 12px;
+	}
+	#hero .cta svg {
+		margin-left: 5px;
+	}
+	#hero .slider {
+		gap: 5px;
+	}
+	.circles :is(button, a) {
+		font-size: 11px;
+	}
+}
+
+/* Account navigation */
+.footAccount {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+	padding-bottom: 16px;
+
+	a {
+		color: #e4efe8;
+	}
+}
+:focus-visible {
+	outline: 2px solid #b7401a;
+	outline-offset: 3px;
+}

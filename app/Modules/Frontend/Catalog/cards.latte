@@ -1,0 +1,5 @@
+<div class="grid" data-catalog-favorites="{link :Frontend:Recipe:favorite}">
+	{foreach $recipes as $recipe}
+		{include '../_Components/recipeCard.latte', recipe: $recipe}
+	{/foreach}
+</div>

@@ -1,0 +1,161 @@
+footer {
+	overflow-wrap: anywhere;
+	display: block;
+	background: #103e34;
+	color: #fff9ed;
+	margin: 86px calc(50% - 50vw) 0;
+	padding: 0;
+	border: 0;
+	position: relative;
+	font-size: 15px;
+	font-weight: 400;
+
+	&:before {
+		content: '';
+		position: absolute;
+		inset: -12px 0 auto;
+		height: 13px;
+		background: radial-gradient(ellipse 16.4px 13px at 50% 100%, #103e34 94%, transparent 100%) center
+			bottom/32px 13px repeat-x;
+	}
+}
+.footInner {
+	width: min(1240px, 92%);
+	margin: auto;
+}
+.footLinks {
+	display: grid;
+	grid-template-columns: 1.55fr 1fr 1fr 1fr;
+	gap: 4%;
+	padding: 54px 0 42px;
+}
+footer button,
+.footLinks a {
+	color: #e4efe8;
+	font-size: 15px;
+	font-weight: 400;
+	display: block;
+	text-align: left;
+	padding: 7px 0;
+	line-height: 1.35;
+	text-decoration: none;
+}
+footer button:hover,
+footer button:focus-visible,
+.footLinks a:hover,
+.footLinks a:focus-visible {
+	color: #ffcb84;
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+footer h2 {
+	margin: 0 0 12px;
+	color: #ffe8ab;
+	font-size: 23px;
+	letter-spacing: -0.025em;
+}
+.footLinks .footBrand {
+	width: min(265px, 94%);
+	padding: 0;
+	margin-bottom: 20px;
+}
+footer p {
+	color: #c3d9ce;
+	max-width: 275px;
+	font-size: 15px;
+	margin: 0 0 15px;
+}
+.footBar {
+	border-top: 1px solid #ffffff36;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 18px 0 24px;
+	color: #c3d9ce;
+	font-size: 14px;
+
+	span {
+		display: inline-grid;
+		flex: none;
+		place-items: center;
+		background: #ffe8ab;
+		color: #103e34;
+		width: 34px;
+		height: 34px;
+		font-size: 21px;
+		border-radius: 50%;
+		margin-left: 10px;
+	}
+}
+footer .footHeart {
+	font-weight: bold;
+	color: white;
+}
+footer .footHeart svg {
+	color: #ff995f;
+	margin-right: 6px;
+}
+@media (max-width: 900px) {
+	.footLinks {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 30px 14px;
+
+		> div:first-child {
+			grid-column: 1/-1;
+		}
+	}
+	.footBrand {
+		width: 230px;
+		margin-bottom: 12px;
+	}
+	footer p {
+		max-width: none;
+		margin-bottom: 5px;
+	}
+}
+@media (max-width: 630px) {
+	footer {
+		margin-top: 62px;
+	}
+	.footLinks {
+		grid-template-columns: 1fr 1fr;
+		padding: 34px 0 25px;
+		gap: 22px 10px;
+
+		> div:last-child {
+			grid-column: 1/-1;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 10px;
+		}
+		h2 {
+			grid-column: 1/-1;
+			font-size: 20px;
+			margin-bottom: 6px;
+		}
+	}
+	footer button,
+	.footLinks a:not(.footBrand) {
+		font-size: 14px;
+		padding: 9px 0;
+	}
+	.footBar {
+		font-size: 12px;
+		padding: 12px 0;
+
+		span {
+			margin-left: 4px;
+		}
+	}
+}
+
+footer :focus-visible {
+	outline-color: #ffe8ab;
+}
+.footLinks > div, .footBar > * {
+	min-width: 0;
+}
+.footBar .back-top {
+	max-width: 100%;
+	white-space: normal;
+}

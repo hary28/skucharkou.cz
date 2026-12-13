@@ -1,0 +1,36 @@
+<form
+	id="search-form"
+	role="search"
+	method="get"
+	action="{link :Frontend:Catalog:search}"
+	data-base="{$basePath}"
+	data-suggestions-url="{link :Frontend:Home:suggestions}"
+>
+	<div class="search-field">
+		<input
+			id="q"
+			name="q"
+			value="{$searchValue ?? ''}"
+			maxlength="120"
+			type="search"
+			placeholder="Hledejte recept nebo surovinu…"
+			aria-label="Hledat recept nebo surovinu"
+			role="combobox"
+			aria-autocomplete="list"
+			aria-controls="search-suggestions"
+			aria-expanded="false"
+			autocomplete="off"
+		>
+		<button class="search-clear" type="button" aria-label="Vymazat hledání">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M6 6l12 12M18 6L6 18"/>
+			</svg>
+		</button>
+		<button class="cta" type="submit" aria-label="Hledat">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M16 16l6 6"/>
+			</svg>
+			<span>Hledat</span>
+		</button>
+	</div>
+</form>

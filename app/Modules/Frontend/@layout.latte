@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="cs">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="theme-color" content="#ffe8ab">
+		<link rel="icon" href="{$basePath}/favicon.ico" sizes="16x16 32x32 48x48">
+		<link rel="icon" href="{$basePath}/favicon.svg" type="image/svg+xml" sizes="any">
+		<link rel="apple-touch-icon" href="{$basePath}/apple-touch-icon.png" sizes="180x180">
+		<link rel="manifest" href="{$basePath}/site.webmanifest">
+
+		{include '_Components/seo.latte'}
+		{control assets, 'frontend'}
+		{ifset head}{include head}{/ifset}
+	</head>
+
+	<body id="top" data-sprite="{('')|svg}">
+		<a class="skip-link" href="#content">Přejít na obsah</a>
+		{var $isHome = $presenter->isLinkCurrent(':Frontend:Home:default')}
+		<header n:class="site-header, !$isHome ? site-header-search">
+			<a class="logo" n:href=":Frontend:Home:default">
+				<img src="{$basePath}/assets/frontend/logo.svg" alt="skucharkou.cz">
+			</a>
+			<nav aria-label="Hlavní navigace">
+				<a n:href=":Frontend:Catalog:all">Recepty</a>
+				<a href="{link :Frontend:Home:default}#categories" data-category-trigger aria-controls="menu" aria-expanded="false">Kategorie <svg class="ui-icon" aria-hidden="true"><use href="{('down')|svg}"></use></svg></a>
+				<a n:href=":Frontend:Catalog:ingredients">Suroviny</a>
+				<a n:href=":Frontend:Article:default">Články</a>
+			</nav>
+			<button n:if="!$isHome" type="button" class="search-trigger" aria-label="Vyhledat recept nebo surovinu" aria-haspopup="dialog" aria-controls="search-dialog">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M16 16l6 6"/>
+				</svg>
+			</button>
+			<a id="fav" n:href=":Frontend:Home:favorites" aria-label="Oblíbené recepty">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M12 21L3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z"/>
+				</svg>
+				<span data-favorite-count aria-hidden="true" hidden></span>
+			</a>
+			<button id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false">
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M2 5H22M2 12H22M2 19H22"/>
+				</svg>
+			</button>
+			<template id="category-menu" n:if="isset($menuCategories)">
+				<details n:foreach="$categoryGroups as $group => $options" n:attr="open: $iterator->first">
+					<summary data-tab="{$options[0]->tab_label ?? $group}">{$group}</summary>
+					<div class="category-options">
+						{include '_Components/categoryLinks.latte', categories: $options}
+					</div>
+				</details>
+			</template>
+			<div id="menu" hidden></div>
+		</header>
+		{if !$isHome}
+			<dialog id="search-dialog" aria-labelledby="search-title">
+				<div class="search-dialog-heading">
+					<h2 id="search-title">Co dnes <em>uvaříme?</em></h2>
+					<button type="button" class="search-close" aria-label="Zavřít vyhledávání">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M6 6l12 12M18 6L6 18"/>
+						</svg>
+					</button>
+				</div>
+				{include '_Components/search.latte'}
+				<div class="search-shortcuts" n:if="!empty($menuCategories)">
+					<a n:foreach="array_slice($menuCategories, 0, 4) as $shortcutCategory" n:href=":Frontend:Catalog:category, slug: $shortcutCategory->slug">
+						<img n:if="$shortcutCategory->icon !== null" src="{$basePath}/assets/frontend/icons/{$shortcutCategory->icon}.webp?v=2" alt="">
+						{$shortcutCategory->name}
+					</a>
+				</div>
+				{include suggestions}
+			</dialog>
+		{/if}
+		{define suggestions}
+			<p id="search-status" role="status"></p>
+			<div id="search-suggestions" role="listbox" aria-label="Návrhy hledání" hidden></div>
+		{/define}
+
+		<div n:foreach="$flashes as $flash" n:class="flash, $flash->type">{$flash->message}</div>
+
+		{include content}
+
+		<footer>
+			<div class="footInner">
+				<div class="footLinks">
+					<div>
+						<a class="footBrand" n:href=":Frontend:Home:default">
+							<img src="{$basePath}/assets/frontend/footer-logo.svg" alt="skucharkou.cz">
+						</a>
+						<p>Od rychlé snídaně po nedělní oběd. Inspirace pro každý den.</p>
+						<a class="footHeart" n:href=":Frontend:Home:favorites">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 21L3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z"/>
+							</svg>
+							Moje oblíbené
+						</a>
+					</div>
+					<div>
+						<h2>Recepty</h2>
+						<a n:href=":Frontend:Catalog:all">Všechny recepty</a>
+						<a href="{link :Frontend:Home:default}#categories">Podle kategorie</a>
+						<a n:href=":Frontend:Catalog:ingredients">Podle suroviny</a>
+						<a href="{link :Frontend:Home:default}#season">Sezónní výběr</a>
+						<a n:href=":Frontend:Article:default">Články</a>
+					</div>
+					<div>
+						<h2>Rychlé tipy</h2>
+						<a n:foreach="App\Model\Recipe\RecipeRepository::QuickTips as $slug => $label" n:href=":Frontend:Catalog:inspiration, slug: $slug">{$label}</a>
+						<a n:href=":Frontend:Catalog:category, slug: 'dezerty'">Něco sladkého</a>
+					</div>
+					<div>
+						<h2>Pomoc s výběrem</h2>
+						<a href="{link :Frontend:Home:default}#pantry">Co mám v lednici?</a>
+						<a href="{link :Frontend:Home:default}#guide">Nevím, co uvařit</a>
+						<a n:href=":Frontend:Home:randomRecipe">Překvap mě</a>
+						<a href="{link :Frontend:Home:default}#hero">Recept dne</a>
+					</div>
+				</div>
+
+				<div class="footBar">
+					&copy; 2026 skucharkou.cz
+					<a n:href=":Frontend:Home:cookies">Zásady cookies</a>
+					<button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Nastavení cookies</button>
+					<a href="#top" class="back-top">
+						Zpět nahoru <span aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="{('up')|svg}"></use></svg></span>
+					</a>
+				</div>
+			</div>
+		</footer>
+		{include '_Components/cookies.latte'}
+	</body>
+</html>

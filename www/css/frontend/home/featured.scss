@@ -1,0 +1,23 @@
+/* Recipe pages share the home page's type, colour and spacing. */
+.featured-title {
+	font-size: clamp(36px, 3.55vw, 52px);
+	line-height: 1.02;
+	margin: 16px 0 12px;
+}
+.recipe-of-day-icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: #e3441f;
+}
+a.cta {
+	text-decoration: none;
+	display: inline-flex;
+	align-items: center;
+	color: white;
+	font-weight: 700;
+}
+.featured-picture.picture-empty {
+	min-height: 80px;
+	background: #eaf0df;
+}

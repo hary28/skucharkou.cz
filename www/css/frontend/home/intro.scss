@@ -1,0 +1,108 @@
+#intro {
+	position: relative;
+	isolation: isolate;
+	border-radius: 0;
+	background: #ffe8ab;
+	overflow: hidden;
+	padding: 54px 0 56px;
+}
+.wrap {
+	position: relative;
+	margin-inline: calc(50% - 50vw);
+	clip-path: inset(0 0 -18px);
+}
+.wrap {
+	--edge:
+		linear-gradient(#000 0 0) top/100% calc(100% - 12px) no-repeat,
+		radial-gradient(ellipse 16.4px 13px at 50% 0, #000 94%, transparent 100%) center bottom/32px 13px repeat-x;
+	-webkit-mask: var(--edge);
+	mask: var(--edge);
+	margin-bottom: -13px;
+}
+#intro {
+	padding-bottom: 69px;
+}
+@media (max-width: 700px) {
+	#intro {
+		padding-bottom: 45px;
+	}
+}
+html {
+	overflow-x: hidden;
+	scrollbar-gutter: stable;
+}
+.plate {
+	position: absolute;
+	width: clamp(360px, 34vw, 650px);
+	aspect-ratio: 1;
+	border: 10px solid #fffdf6;
+	border-radius: 50%;
+	box-shadow: 0 12px 24px #75431342;
+	top: 50%;
+	z-index: -1;
+}
+.left {
+	right: calc(50% + max(395px, 31vw));
+	transform: translateY(-42%) rotate(-18deg);
+}
+.right {
+	left: calc(50% + max(395px, 31vw));
+	transform: translateY(-57%) rotate(18deg);
+}
+#intro h1 {
+	overflow-wrap: anywhere;
+	font-size: clamp(48px, 5vw, 76px);
+	margin-bottom: 32px;
+	line-height: 1.04;
+	letter-spacing: -0.055em;
+}
+#intro em {
+	color: #d83d1a;
+	position: relative;
+}
+#intro em:after {
+	content: '';
+	position: absolute;
+	left: 3%;
+	bottom: -12px;
+	width: 95%;
+	height: 13px;
+	border-top: 5px solid #ee5229;
+	border-radius: 60%;
+	transform: rotate(-2deg);
+}
+#intro .search-field {
+	align-items: stretch;
+	gap: 0;
+	border: none;
+	box-shadow: 0 6px 0 #bb822329;
+	padding: 0;
+}
+#q {
+	border-radius: 40px;
+	padding: 0 12px 0 25px;
+}
+#intro .search-field .cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	flex: none;
+	margin: 8px 8px 8px 0;
+	font-weight: 700;
+	font-size: 17px;
+	padding: 17px 32px;
+}
+#intro .search-field .cta svg {
+	margin: 0;
+	width: 18px;
+	height: 18px;
+}
+.tools {
+	margin-top: 27px;
+	font-size: 16px;
+
+	button + button {
+		border-color: #b5944a80;
+	}
+}

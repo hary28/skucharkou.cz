@@ -1,0 +1,54 @@
+.circles .foodIcon,
+#menu .foodIcon {
+	object-fit: contain;
+	border-radius: 0;
+}
+.circles .foodIcon {
+	width: min(86px, 85%);
+	height: 80px;
+	margin: 0 auto 13px;
+	transition: transform 0.18s ease;
+}
+.circles :is(button, a) {
+	padding: 10px 0 14px;
+	border-radius: 18px;
+}
+.circles :is(button, a):hover,
+.circles :is(button, a):focus-visible {
+	background: #fff6e2;
+}
+.circles :is(button, a):hover .foodIcon {
+	transform: translateY(-2px);
+}
+#ingredients .circles img:not(.foodIcon) {
+	height: 80px;
+	width: 80px;
+	object-fit: cover;
+	margin: 0;
+	transition: transform 0.18s ease;
+
+	@media (max-width: 700px) {
+		height: 56px;
+		width: 56px;
+	}
+}
+#ingredients {
+	border-top: 1px solid #e8e9df;
+	padding-top: 34px;
+	margin-top: 30px;
+}
+#categories {
+	margin-bottom: 30px;
+}
+@media (max-width: 700px) {
+	.circles .foodIcon {
+		height: 56px;
+		margin-bottom: 8px;
+	}
+	.circles :is(button, a) {
+		padding: 5px 0 8px;
+	}
+	#ingredients {
+		padding-top: 25px;
+	}
+}

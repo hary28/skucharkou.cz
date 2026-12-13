@@ -1,0 +1,13 @@
+{block content}
+	<main id="content" tabindex="-1" class="article-page">
+		<a class="recipe-back" n:href="default"><svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg> Všechny články</a>
+		<article>
+			<h1>{$article->title}</h1>
+			<img n:if="$article->image_path" src="{$basePath}/{$article->image_path|imageGenerator:false, 600, 600}" alt="">
+			<p n:foreach="preg_split('~[\r\n]+~', $article->body, -1, \PREG_SPLIT_NO_EMPTY) as $paragraph">{$paragraph}</p>
+			<a n:if="$article->recipe_slug" class="cta" n:href=":Frontend:Recipe:detail, slug: $article->recipe_slug">
+				Vyzkoušet recept <svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
+			</a>
+		</article>
+	</main>
+{/block}

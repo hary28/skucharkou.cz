@@ -1,0 +1,143 @@
+{block content}
+	<main id="content" tabindex="-1" class="recipe-detail" data-recipe-detail n:attr="data-slug: $preview ? null : $recipe->slug" data-favorite-url="{link favorite}">
+		<div n:if="$preview" class="recipe-preview-notice">
+			<span>Náhled konceptu – recept není zveřejněný.</span>
+			<a n:href=":Backend:Recipes:edit, id: $recipe->id">Upravit recept</a>
+			<form n:name="approveForm">
+				<button n:name="approve">Schválit a zveřejnit</button>
+				<p n:foreach="$form->errors as $error" role="alert">{$error}</p>
+			</form>
+		</div>
+		<div class="recipe-print-brand">
+			<img src="{$basePath}/assets/frontend/logo.svg" alt="skucharkou.cz">
+		</div>
+		<div class="wrap recipe-banner">
+			<div n:class="recipe-feature, !$recipe->image_path ? recipe-feature-text">
+				<div class="recipe-feature-copy">
+					<div class="recipe-category-links">
+						<a class="recipe-back" n:href=":Frontend:Home:default"><svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg> Recepty</a>
+						<a n:foreach="$recipeCategories as $category" n:href=":Frontend:Catalog:category, slug: $category->slug">
+							{$category->name}
+						</a>
+					</div>
+					<h1>{$recipe->title}</h1>
+					<div n:if="$descriptionHtml !== ''" class="recipe-description">{$descriptionHtml|noescape}</div>
+					<div class="meta recipe-facts">
+						<span>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="12" cy="12" r="9"/>
+								<path d="M12 7v5l3 2"/>
+							</svg>
+							{$recipe->preparation_minutes} min
+						</span>
+						<span n:if="$difficultyLabel !== null" class="card-difficulty" data-level="{$recipe->difficulty}" title="Náročnost">
+							<svg class="ui-icon" aria-hidden="true"><use href="{('difficulty')|svg}"></use></svg>
+							{$difficultyLabel}
+						</span>
+						<span n:if="$recipe->servings" class="recipe-servings" title="Počet porcí">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="12" cy="12" r="6"/>
+								<path d="M1 3v5q2 3 4 0V3M3 3v18M22 21V3q-3 3-2 10h2"/>
+							</svg>
+							{$recipe->servings} {$recipe->servings <= 4 ? 'porce' : 'porcí'}
+						</span>
+						<span class="recipe-views" title="Počet zobrazení">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
+								<circle cx="12" cy="12" r="3"/>
+							</svg>
+							{$viewCount|number:0, ',', ' '} zobrazení
+						</span>
+					</div>
+					<div class="recipe-actions">
+						<button n:if="!$preview" type="button" class="cta recipe-save" data-recipe-save aria-pressed="false" hidden>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 21L3 12C-3 4 7 0 12 7C17 0 27 4 21 12Z"/>
+							</svg>
+							<span>Uložit do oblíbených</span>
+						</button>
+						<button type="button" class="recipe-print" data-recipe-print hidden>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>
+							</svg>
+							Vytisknout
+						</button>
+						<button n:if="!$preview" type="button" class="recipe-share" data-recipe-share hidden>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="18" cy="5" r="3"/>
+								<circle cx="6" cy="12" r="3"/>
+								<circle cx="18" cy="19" r="3"/>
+								<path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
+							</svg>
+							<span aria-live="polite">Sdílet</span>
+						</button>
+					</div>
+				</div>
+				<div n:if="$recipe->image_path" class="recipe-visual">
+					<a class="recipe-zoom" href="{$basePath}/{$recipe->image_path}" aria-label="Zvětšit fotografii receptu" aria-haspopup="dialog">
+						<img
+							class="plate recipe-cover"
+							data-recipe-cover
+							src="{$basePath}/{$recipe->image_path}"
+							alt="{$recipe->title}"
+							fetchpriority="high"
+						>
+						<span class="round">
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="10" cy="10" r="7"/>
+								<path d="M15 15l6 6M7 10h6M10 7v6"/>
+							</svg>
+						</span>
+					</a>
+					<div n:if="count($photos) > 1" class="recipe-thumbnails" role="group" aria-label="Fotografie receptu">
+						<a n:foreach="$photos as $photo" href="{$basePath}/{$photo->image_path}" data-recipe-photo
+							aria-label="Zobrazit fotografii {$iterator->counter} z {count($photos)}" aria-current="{$iterator->first ? 'true' : 'false'}">
+							<img src="{$basePath}/{$photo->image_path|imageGenerator:true, 300, 200}" alt="" loading="lazy" width="112" height="76">
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="recipe-columns">
+			<section class="recipe-ingredients" aria-labelledby="recipe-ingredients-title">
+				<h2 id="recipe-ingredients-title">Suroviny</h2>
+				<ul role="list">
+					<li n:foreach="$ingredients as $ingredient">
+						<label class="recipe-ingredient">
+							<input type="checkbox">
+							<span>{$ingredient['name']}</span>
+							<strong n:if="$ingredient['amount'] !== ''">{$ingredient['amount']}</strong>
+						</label>
+					</li>
+				</ul>
+			</section>
+			<section class="recipe-method" aria-labelledby="recipe-method-title">
+				<h2 id="recipe-method-title">Postup</h2>
+				<div n:foreach="$procedure as $part" class="recipe-procedure-section">
+					<h3 n:if="$part['title'] !== ''">{$part['title']}</h3>
+					<ol class="recipe-step-text">
+						<li n:foreach="$part['steps'] as $step">{$step|noescape}</li>
+					</ol>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<dialog n:if="$recipe->image_path" id="recipe-gallery" aria-label="Fotografie receptu {$recipe->title}">
+		<button type="button" class="round" data-gallery-close aria-label="Zavřít fotografii" autofocus>
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M6 6l12 12M18 6L6 18"/>
+			</svg>
+		</button>
+		<img alt="{$recipe->title}">
+		<div n:if="count($photos) > 1" class="gallery-controls">
+			<button type="button" class="round" data-gallery-prev aria-label="Předchozí fotografie">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+			</button>
+			<span aria-live="polite"></span>
+			<button type="button" class="round" data-gallery-next aria-label="Další fotografie">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+			</button>
+		</div>
+	</dialog>
+{/block}

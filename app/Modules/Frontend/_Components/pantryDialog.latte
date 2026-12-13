@@ -1,0 +1,23 @@
+<template
+	id="pantry-template"
+	data-options-url="{link :Frontend:Home:pantryOptions}"
+	data-results-url="{link :Frontend:Catalog:pantry}"
+	data-include="{$include ?? []}"
+	data-exclude="{$exclude ?? []}"
+>
+	<div class="guide-step pantry-panel">
+		<h2 id="guide-title">Co mám v lednici?</h2>
+		<p>Sůl, pepř a vodu počítáme jako základ. Množství si ověřte v receptu.</p>
+		<div class="pantry-tabs">
+			<button type="button" class="choice" data-kind="include" aria-pressed="true">Mám doma</button>
+			<button type="button" class="choice" data-kind="exclude" aria-pressed="false">Vyloučit</button>
+		</div>
+		<div class="pantry-selected"></div>
+		<input type="search" placeholder="Hledat surovinu…" aria-label="Hledat surovinu" autocomplete="off" maxlength="120">
+		<div class="guide-options" aria-live="polite"></div>
+		<div class="guide-actions">
+			<button type="button" class="choice" data-clear>Vymazat</button>
+			<button type="button" class="cta" data-find disabled>Najít recepty</button>
+		</div>
+	</div>
+</template>

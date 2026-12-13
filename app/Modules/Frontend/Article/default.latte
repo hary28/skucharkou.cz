@@ -1,0 +1,12 @@
+{block content}
+	<main id="content" tabindex="-1" class="catalog article-page">
+		<h1>Články o vaření</h1>
+		<a n:foreach="$articles as $item" class="story" n:href="detail, slug: App\Model\Recipe\ArticleRepository::slug($item->title), id: $item->id">
+			<img n:if="$item->image_path" src="{$basePath}/{$item->image_path|imageGenerator:true, 100, 100}" alt="" loading="lazy">
+			{$item->title}
+			<svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
+		</a>
+		<p n:if="!$articles">Zatím tu nejsou žádné články.</p>
+		{include '../_Components/pagination.latte'}
+	</main>
+{/block}

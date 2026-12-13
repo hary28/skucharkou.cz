@@ -1,0 +1,16 @@
+{
+	"id": "./",
+	"name": "S kuchařkou",
+	"short_name": "S kuchařkou",
+	"lang": "cs",
+	"start_url": "./",
+	"scope": "./",
+	"display": "standalone",
+	"theme_color": "#ffe8ab",
+	"background_color": "#fffefa",
+	"icons": [
+		{ "src": "assets/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "assets/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "assets/icons/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}

@@ -12,7 +12,8 @@ application:
 
 database:
 	dsn: 'mysql:host=127.0.0.1;dbname=skucharkou_cz;charset=utf8mb4'
-	debugger: no
+	debugger: %debugMode%
+	explain: no
 	options:
 		lazy: yes
 
@@ -24,6 +25,21 @@ session:
 
 
 security:
+	roles:
+		guest:
+		user:
+		admin:
+	resources:
+		administration:
+		catalogManagement:
+		userManagement:
+		recipeManagement:
+	rules:
+		allow:
+			- [admin, administration]
+			- [admin, catalogManagement]
+			- [admin, userManagement]
+			- [admin, recipeManagement]
 	authentication:
 		expiration: 30 minutes
 		persistIdentity: no

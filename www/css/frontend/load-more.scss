@@ -1,0 +1,19 @@
+.cta.load-more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-width: 210px;
+	padding: 16px 24px;
+	line-height: 1.2;
+	font-weight: 700;
+	text-decoration: none;
+
+	.ui-icon {
+		margin: 0;
+	}
+	&[aria-disabled] {
+		opacity: 0.65;
+		cursor: wait;
+	}
+}

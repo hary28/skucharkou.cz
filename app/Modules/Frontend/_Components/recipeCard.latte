@@ -1,0 +1,18 @@
+<article class="card">
+	<a class="open" n:href=":Frontend:Recipe:detail, slug: $recipe->slug">
+		<img n:if="$recipe->image_path" src="{$basePath}/{$recipe->image_path|imageGenerator:false, 600, 600}" alt="" loading="lazy">
+		<div n:if="!$recipe->image_path" class="recipe-card-placeholder"></div>
+		<h2 n:tag="($nested ?? false) ? 'h3' : 'h2'">{$recipe->title}</h2>
+	</a>
+	{include 'recipeFavorite.latte', recipe: $recipe}
+	{include 'recipeMeta.latte', recipe: $recipe}
+	{ifset $missing}
+		<div class="note">
+			{if !empty($missing[$recipe->id])}
+				Chybí: {implode(', ', $missing[$recipe->id])}
+			{else}
+				Máte všechny suroviny
+			{/if}
+		</div>
+	{/ifset}
+</article>

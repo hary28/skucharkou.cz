@@ -1,0 +1,14 @@
+{block content}
+	<main id="content" tabindex="-1" class="sign-in">
+		<h1 n:block="title">Přihlášení</h1>
+		<form n:name="loginForm">
+			<ul n:if="$form->hasErrors()" role="alert">
+				<li n:foreach="$form->getErrors() as $error">{$error}</li>
+			</ul>
+			{label email /}
+			<input n:name="email" n:attr="aria-invalid: $form['email']->hasErrors() ? 'true' : null">
+			{label password /}
+			<input n:name="password" n:attr="aria-invalid: $form['password']->hasErrors() ? 'true' : null">
+			<button n:name="login" class="cta">Přihlásit se</button>
+		</form>
+	</main>

@@ -1,0 +1,151 @@
+@page recipe {
+	size: A4;
+	margin: 16mm 17mm;
+}
+
+@media print {
+	html:has(.recipe-detail) {
+		overflow: visible;
+		scrollbar-gutter: auto;
+	}
+	body:has(.recipe-detail) {
+		page: recipe;
+		width: auto;
+		margin: 0;
+		background: white;
+		color: #182b21;
+		font-size: 11pt;
+		line-height: 1.45;
+
+		> :not(.recipe-detail) {
+			display: none !important;
+		}
+	}
+	.recipe-detail {
+		.recipe-zoom .round, .recipe-actions, .recipe-thumbnails, .recipe-category-links,
+		.recipe-facts .recipe-views, .recipe-ingredient input {
+			display: none;
+		}
+		.recipe-print-brand {
+			display: block;
+			margin-bottom: 6mm;
+			break-after: avoid;
+
+			img {
+				width: 43mm;
+				height: auto;
+			}
+		}
+		.recipe-banner {
+			margin: 0;
+			padding: 0 0 5mm;
+			background: none;
+			border-bottom: 1.5pt solid #245338;
+			clip-path: none;
+			-webkit-mask: none;
+			mask: none;
+		}
+		.recipe-feature, .recipe-columns {
+			display: block;
+			width: auto;
+			margin: 0;
+			text-align: left;
+		}
+		.recipe-feature {
+			position: relative;
+			min-height: 34mm;
+			padding-right: 40mm;
+
+			h1 {
+				font-size: 25pt;
+				line-height: 1.1;
+			}
+		}
+		.recipe-feature-text {
+			min-height: 0;
+			padding: 0;
+		}
+		.recipe-zoom {
+			display: contents;
+		}
+		.recipe-cover {
+			position: absolute;
+			top: 0;
+			right: 0;
+			z-index: auto;
+			width: 34mm;
+			height: 34mm;
+			border: 0;
+			box-shadow: none;
+		}
+		.recipe-description, .recipe-facts {
+			margin: 3mm 0 0;
+			justify-content: flex-start;
+			font-size: 10.5pt;
+		}
+		.recipe-columns section {
+			margin: 6mm 0 0;
+			background: none;
+			padding: 0;
+		}
+		h1, h2, h3 {
+			break-after: avoid;
+		}
+		h2 {
+			font-size: 18pt;
+			margin: 0 0 3mm;
+		}
+		h3 {
+			font-size: 14pt;
+		}
+		.recipe-ingredients ul {
+			columns: 2;
+			column-gap: 10mm;
+		}
+		.recipe-ingredients li {
+			break-inside: avoid;
+			border: 0;
+			border-bottom: 0.5pt solid #cad4c9;
+		}
+		.recipe-ingredient {
+			grid-template-columns: minmax(0, 1fr) auto;
+			padding: 1.6mm 0;
+			min-height: 0;
+			font-size: 10.5pt;
+
+			input:checked + span {
+				text-decoration: none;
+				color: inherit;
+			}
+			strong {
+				font-size: inherit;
+			}
+		}
+		.recipe-step-text {
+			margin: 3mm 0 0;
+			line-height: 1.5;
+			color: #202820;
+			orphans: 3;
+			widows: 3;
+
+			> li {
+				break-inside: avoid;
+				margin: 0 0 3mm;
+				padding: 0 0 0 10mm;
+				min-height: 7mm;
+
+				&:nth-last-child(2) {
+					break-after: avoid;
+				}
+
+				&::before {
+					width: 6.5mm;
+					height: 6.5mm;
+					border: 1pt solid currentColor;
+					background: none;
+					font-size: 10pt;
+				}
+			}
+		}
+	}
+}

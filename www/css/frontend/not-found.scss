@@ -1,0 +1,59 @@
+.not-found {
+	.wrap {
+		--edge: none;
+		margin-bottom: 0;
+	}
+	& + footer {
+		margin-top: 0;
+	}
+	.category-hero {
+		padding: clamp(42px, 6vw, 88px) 0 clamp(66px, 7vw, 102px);
+	}
+	h1 {
+		font-size: clamp(36px, 4vw, 58px);
+	}
+}
+.not-found-number {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.06em;
+	margin-bottom: 30px;
+	font: bold clamp(96px, 15vw, 180px)/1 Georgia, serif;
+	color: #245338;
+
+	svg {
+		width: 0.86em;
+		height: 0.86em;
+		stroke: none;
+		transform: rotate(-12deg);
+		filter: drop-shadow(0 6px 6px #75450b26);
+	}
+}
+.not-found-actions {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 22px 32px;
+	margin-top: 30px;
+
+	.cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+
+		svg {
+			margin: 0;
+		}
+	}
+	a {
+		color: #245338;
+		font-weight: 700;
+		text-underline-offset: 4px;
+
+		&:hover {
+			color: #983b19;
+		}
+	}
+}

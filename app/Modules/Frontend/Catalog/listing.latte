@@ -1,0 +1,15 @@
+{block content}
+	<main id="content" tabindex="-1" class="catalog category-page">
+		{if $byIngredient}
+			{include 'ingredientHero.latte'}
+		{else}
+			{include 'hero.latte', description: $category->description ?? null}
+			<nav n:if="!empty($subcategories)" class="ingredient-directory subcategories" aria-label="Podkategorie">
+				{include '../_Components/categoryLinks.latte', categories: $subcategories}
+			</nav>
+		{/if}
+		{include 'cards.latte'}
+		<p n:if="!$recipes">{isset($searchValue) ? 'Nic jsme nenašli. Zkuste jiný název nebo surovinu.' : 'Zatím tu nejsou žádné recepty.'}</p>
+		{include '../_Components/pagination.latte'}
+	</main>
+{/block}

@@ -1,6 +1,6 @@
 services:
 	- App\Core\RouterFactory::createRouter
-	- App\Model\Admin\AdminAuthenticator
+	- App\Model\User\UserAuthenticator
 	security.passwords: Nette\Security\Passwords::argon2id(65536, 4, 1)
 
 

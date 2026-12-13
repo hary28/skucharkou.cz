@@ -1,0 +1,18 @@
+<dialog
+	data-steps="{=json_encode($guideSteps)}"
+	id="detail"
+	aria-labelledby="guide-title"
+	data-assets="{$basePath}/assets/frontend"
+	data-guide-url="{link :Frontend:Home:guide}"
+	data-tips-url="{link :Frontend:Catalog:tips}"
+>
+	<button type="button" class="round" aria-label="Zavřít"><svg class="ui-icon" aria-hidden="true"><use href="{('close')|svg}"></use></svg></button>
+</dialog>
+<template id="guide-template">
+	<div class="guide-step">
+		<small></small>
+		<h2 id="guide-title" tabindex="-1"></h2>
+		<div class="guide-options" aria-live="polite">Načítám možnosti…</div>
+		<div class="guide-actions"></div>
+	</div>
+</template>

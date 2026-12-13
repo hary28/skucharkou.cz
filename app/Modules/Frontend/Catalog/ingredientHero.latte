@@ -1,0 +1,32 @@
+<div class="wrap">
+	<div class="category-hero">
+		<div class="ingredient-hero">
+			<img
+				n:if="$ingredient->image_path"
+				src="{$basePath}/{$ingredient->image_path|imageGenerator:false, 600, 600}"
+				alt="{$heading}"
+				width="240"
+				height="240"
+				fetchpriority="high"
+			>
+			<div>
+				<a class="recipe-back" n:href="ingredients">
+					<svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg>
+					Všechny suroviny
+				</a>
+				<h1>{$heading}</h1>
+				<div class="ingredient-facts">
+					<span>
+						<svg class="ui-icon" aria-hidden="true"><use href="{('book')|svg}"></use></svg>
+						{var $total = $paginator->itemCount}
+						{$total|number:0, ',', ' '} {$total === 1 ? 'recept' : ($total >= 2 && $total <= 4 ? 'recepty' : 'receptů')}
+					</span>
+					<span n:if="$ingredient->kcal_per_100g !== null">
+						<svg class="ui-icon" aria-hidden="true"><use href="{('flame')|svg}"></use></svg>
+						{=rtrim(rtrim(number_format($ingredient->kcal_per_100g, 2, ',', ' '), '0'), ',')} kcal / 100 g
+					</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

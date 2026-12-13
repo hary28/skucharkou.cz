@@ -1,0 +1,15 @@
+{block content}
+	<main id="content" tabindex="-1" class="catalog category-page">
+		{include 'hero.latte', heading: 'Suroviny', description: 'Vyberte si, z čeho chcete vařit.'}
+
+		<div class="ingredient-directory" data-ingredient-list>
+			<a n:foreach="$ingredients as $item" n:href="ingredient, id: $item->id, slug: App\Model\Recipe\IngredientRepository::slug($item->name)">
+				<img src="{$basePath}/{$item->image_path ? ($item->image_path|imageGenerator:true, 100, 100) : 'assets/photo-placeholder.svg'}" alt="" width="64" height="64" loading="lazy">
+				<span>{$item->name}</span>
+				<svg class="ui-icon" aria-hidden="true"><use href="{('next')|svg}"></use></svg>
+			</a>
+		</div>
+		<p n:if="!$ingredients">Zatím tu nejsou žádné suroviny.</p>
+		{include '../_Components/pagination.latte'}
+	</main>
+{/block}

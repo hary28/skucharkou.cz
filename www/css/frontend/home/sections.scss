@@ -1,0 +1,170 @@
+.quick {
+	margin: 39px 0 30px;
+
+	a, button {
+		padding: 13px 22px;
+		background: #f6f7f1;
+		border: 0;
+		font-size: 15px;
+	}
+	a:hover, button:hover {
+		background: #e6eedf;
+	}
+}
+#hero {
+	overflow-wrap: anywhere;
+	background: #e1eedc;
+
+	small {
+		background: #fffefa;
+		padding: 9px 14px;
+		border-radius: 24px;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		letter-spacing: 1.3px;
+	}
+	small b {
+		line-height: 0.9;
+	}
+}
+#hero article h1 {
+	letter-spacing: -0.04em;
+}
+#season {
+	background: #ffede5;
+}
+.plate {
+	transition: filter 0.25s;
+}
+@media (max-width: 1080px) {
+	header nav {
+		display: none;
+	}
+	#burger {
+		display: block;
+		font-size: 24px;
+	}
+	#fav {
+		margin-left: auto;
+	}
+	.logo {
+		font-size: 34px;
+
+		img {
+			height: 70px;
+			width: 65px;
+		}
+	}
+	header {
+		height: 85px;
+	}
+	.plate {
+		width: 320px;
+	}
+	.left {
+		right: 85%;
+	}
+	.right {
+		left: 85%;
+	}
+	#search {
+		max-width: 65%;
+	}
+	.quick {
+		gap: 7px;
+
+		a, button {
+			padding: 12px 15px;
+		}
+	}
+}
+@media (max-width: 700px) {
+	header {
+		height: 74px;
+		padding: 0;
+		gap: 10px;
+		flex-wrap: nowrap;
+	}
+	.logo {
+		font-size: 27px;
+		letter-spacing: -1.6px;
+
+		img {
+			width: 50px;
+			height: 58px;
+			margin-right: 4px;
+		}
+		b {
+			font-size: 18px;
+			margin-top: 5px;
+		}
+	}
+	#fav {
+		font-size: 0;
+		padding: 10px;
+
+		svg {
+			margin: 0;
+		}
+	}
+	#intro {
+		padding: 36px 0 45px;
+
+		h1 {
+			font-size: clamp(31px, 8.4vw, 47px);
+			margin-bottom: 26px;
+		}
+		em:after {
+			border-width: 3px;
+			bottom: -13px;
+		}
+	}
+	#search {
+		max-width: 92%;
+	}
+	#intro .search-field .cta {
+		margin: 5px 5px 5px 0;
+		font-size: 14px;
+		padding: 13px 14px;
+	}
+	#q {
+		font-size: 14px;
+		padding-left: 12px;
+	}
+	.plate {
+		width: 165px;
+		border-width: 5px;
+		top: 0;
+	}
+	.left {
+		right: 90%;
+	}
+	.right {
+		left: 90%;
+	}
+	.tools {
+		margin-top: 22px;
+		font-size: 13px;
+	}
+	.quick {
+		margin: 30px 0 18px;
+
+		a, button {
+			font-size: 14px;
+		}
+	}
+	#menu {
+		grid-template-columns: 1fr 1fr;
+		font-size: 13px;
+		padding: 8px;
+	}
+	#menu :is(button, a) {
+		padding: 8px;
+	}
+	#menu img {
+		width: 26px;
+		height: 26px;
+		margin-right: 5px;
+	}
+}
