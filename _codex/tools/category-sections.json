@@ -1,0 +1,898 @@
+{
+	"main": {
+		"name": "Hlavní kategorie",
+		"rule": "Vyberte jeden druh podle hotového jídla. Podkategorie je volitelná a doplní rodiče.",
+		"items": [
+			{
+				"slug": "hlavni-jidla",
+				"name": "Hlavní jídla",
+				"parent": null,
+				"description": "Co bude dnes k obědu? Od rychlých těstovin po pomalu pečené maso tu najdete jídla, která obstojí jako celý chod.",
+				"meta_description": "Vyberte si hlavní jídlo na všední den i na neděli podle surovin, času a náročnosti."
+			},
+			{
+				"slug": "gulase",
+				"name": "Guláše",
+				"parent": "hlavni-jidla",
+				"description": "Základ poctivého guláše začíná u cibule. Zkuste hovězí klasiku s knedlíkem nebo rychlejší bramborovou variantu.",
+				"meta_description": "Guláše z masa, brambor i hub s tipy na kořenění a zahuštění."
+			},
+			{
+				"slug": "rizky",
+				"name": "Řízky",
+				"parent": "hlavni-jidla",
+				"description": "Tenká vrstva strouhanky, křupavý okraj a šťavnatý střed. Vedle klasických řízků zkuste i zeleninové.",
+				"meta_description": "Recepty na obalované řízky z pánve i trouby a vhodné přílohy."
+			},
+			{
+				"slug": "testovinova-jidla",
+				"name": "Těstovinová jídla",
+				"parent": "hlavni-jidla",
+				"description": "Od špaget s rajčaty po zapečené šunkofleky. Tady hrají těstoviny hlavní roli na talíři.",
+				"meta_description": "Teplá hlavní jídla z těstovin, rychlé omáčky i zapékané kombinace."
+			},
+			{
+				"slug": "rizota",
+				"name": "Rizota",
+				"parent": "hlavni-jidla",
+				"description": "Máte chuť na krémové italské risotto, nebo na domácí rizoto se zeleninou a sýrem?",
+				"meta_description": "Rizota s houbami, zeleninou i masem a postupy pro různé druhy rýže."
+			},
+			{
+				"slug": "pizza",
+				"name": "Pizza",
+				"parent": "hlavni-jidla",
+				"description": "Rozpalte troubu a vyberte si oblohu. Zkuste jednoduchou kombinaci rajčat a mozzarelly i vydatnější domácí pizzu.",
+				"meta_description": "Domácí pizza od přípravy těsta přes omáčku až po upečení."
+			},
+			{
+				"slug": "sladka-hlavni-jidla",
+				"name": "Sladká hlavní jídla",
+				"parent": "hlavni-jidla",
+				"description": "Ovocné knedlíky, žemlovka nebo nudle s mákem? Sladký oběd připomene prázdniny u babičky.",
+				"meta_description": "Sladké hlavní chody s ovocem, tvarohem, mákem i skořicí."
+			},
+			{
+				"slug": "polevky",
+				"name": "Polévky",
+				"parent": null,
+				"description": "Na zahřátí si dejte poctivý vývar, jemný krém nebo hustou polévku, která vystačí i k večeři.",
+				"meta_description": "Domácí polévky od čirých vývarů přes zeleninové krémy až po vydatné luštěninové polévky."
+			},
+			{
+				"slug": "vyvary",
+				"name": "Vývary",
+				"parent": "polevky",
+				"description": "Dopřejte masu a zelenině čas. Čirý vývar podávejte s nudlemi, knedlíčky nebo jen s čerstvými bylinkami.",
+				"meta_description": "Kuřecí, hovězí a zeleninové vývary na stůl i jako základ dalšího vaření."
+			},
+			{
+				"slug": "kremove-polevky",
+				"name": "Krémové polévky",
+				"parent": "polevky",
+				"description": "Rozmixovaná zelenina dodá polévce jemnost. Na závěr přidejte křupavá semínka nebo domácí krutony.",
+				"meta_description": "Hladké krémové polévky z dýně, hrášku, kořenové zeleniny a dalších surovin."
+			},
+			{
+				"slug": "zeleninove-polevky",
+				"name": "Zeleninové polévky",
+				"parent": "polevky",
+				"description": "Poskládejte polévku podle toho, co dozrává na zahrádce nebo co vám zbylo v lednici.",
+				"meta_description": "Zeleninové polévky z jednoho i více druhů zeleniny pro každé roční období."
+			},
+			{
+				"slug": "lusteninove-polevky",
+				"name": "Luštěninové polévky",
+				"parent": "polevky",
+				"description": "Čočka, fazole i hrách dají polévce hustotu. K vydatnému talíři často stačí jen krajíc chleba.",
+				"meta_description": "Čočkové, hrachové a fazolové polévky s masem i bez něj."
+			},
+			{
+				"slug": "studene-polevky",
+				"name": "Studené polévky",
+				"parent": "polevky",
+				"description": "V horkém dni přijde vhod miska vychlazené polévky z rajčat nebo okurek. Nechte chutě před podáváním rozležet.",
+				"meta_description": "Osvěžující studené polévky včetně gazpacha pro letní stolování."
+			},
+			{
+				"slug": "salaty",
+				"name": "Saláty",
+				"parent": null,
+				"description": "Křehké listy, pečená zelenina i vydatné luštěniny. Salát může doplnit hlavní chod nebo sám zastat večeři.",
+				"meta_description": "Saláty se zeleninou, těstovinami, ovocem i bramborami a nápady na zálivky."
+			},
+			{
+				"slug": "zeleninove-salaty",
+				"name": "Zeleninové saláty",
+				"parent": "salaty",
+				"description": "Zkuste spojit křupavou okurku s rajčaty nebo pečenou řepu s čerstvými listy. Zálivku přidejte až před podáváním.",
+				"meta_description": "Čerstvé i teplé zeleninové saláty jako příloha nebo lehké jídlo."
+			},
+			{
+				"slug": "testovinove-salaty",
+				"name": "Těstovinové saláty",
+				"parent": "salaty",
+				"description": "Krátké těstoviny dobře zachytí zálivku. Přimíchejte zeleninu, sýr nebo kousky kuřete a máte oběd do krabičky.",
+				"meta_description": "Recepty na těstovinové saláty s lehkou zálivkou i krémovým dresinkem."
+			},
+			{
+				"slug": "bramborove-salaty",
+				"name": "Bramborové saláty",
+				"parent": "salaty",
+				"description": "Od sváteční klasiky s majonézou po vlažný salát s cibulkou a vývarem. Vyberte si přílohu k řízku i rybě.",
+				"meta_description": "Bramborové saláty na Vánoce, k nedělnímu obědu i na grilování."
+			},
+			{
+				"slug": "ovocne-salaty",
+				"name": "Ovocné saláty",
+				"parent": "salaty",
+				"description": "Využijte zralé ovoce a spojte sladké kousky s kyselejšími. Trocha citrusové šťávy vše osvěží.",
+				"meta_description": "Ovocné saláty na svačinu i jako lehká tečka za obědem."
+			},
+			{
+				"slug": "predkrmy-a-chutovky",
+				"name": "Předkrmy a chuťovky",
+				"parent": null,
+				"description": "Když se sejde návštěva, přijdou vhod drobná sousta na společný stůl. Vyberte si teplou nebo studenou variantu.",
+				"meta_description": "Nápady na předkrmy, chlebíčky a jednohubky na oslavu i posezení s přáteli."
+			},
+			{
+				"slug": "jednohubky",
+				"name": "Jednohubky",
+				"parent": "predkrmy-a-chutovky",
+				"description": "Malé sousto se dá obměnit na desítky způsobů. Kombinujte pomazánky, sýry a křupavou zeleninu.",
+				"meta_description": "Jednohubky a kanapky na párty, Silvestra i rodinnou oslavu."
+			},
+			{
+				"slug": "chlebicky",
+				"name": "Chlebíčky",
+				"parent": "predkrmy-a-chutovky",
+				"description": "Na plátku veky se potká bramborový salát, vajíčko i šunka. Připravte tác české klasiky nebo nové kombinace.",
+				"meta_description": "Obložené chlebíčky s pomazánkami, salátem, uzeninou a zeleninou."
+			},
+			{
+				"slug": "topinky",
+				"name": "Topinky",
+				"parent": "predkrmy-a-chutovky",
+				"description": "Starší chleba opečte dokřupava a přidejte česnek nebo teplou směs z masa a zeleniny.",
+				"meta_description": "Topinky s česnekem, sýrem, masovými i zeleninovými směsmi."
+			},
+			{
+				"slug": "slane-rolady",
+				"name": "Slané rolády",
+				"parent": "predkrmy-a-chutovky",
+				"description": "Barevná náplň vynikne v řezu. Sýrovou nebo špenátovou roládu si můžete připravit den před oslavou.",
+				"meta_description": "Slané rolády se sýrem, šunkou nebo bylinkovým krémem na studený stůl."
+			},
+			{
+				"slug": "pomazanky",
+				"name": "Pomazánky",
+				"parent": null,
+				"description": "Stačí krajíc čerstvého chleba a miska dobré pomazánky. Zkuste jemnou vajíčkovou nebo pikantní česnekovou.",
+				"meta_description": "Domácí pomazánky na chléb, chlebíčky i svačinu do školy."
+			},
+			{
+				"slug": "syrove-pomazanky",
+				"name": "Sýrové pomazánky",
+				"parent": "pomazanky",
+				"description": "Čerstvý sýr vytvoří jemný základ, vyzrálý dodá výraznou chuť. Dochutit můžete česnekem i bylinkami.",
+				"meta_description": "Sýrové pomazánky na jednohubky, bagety i domácí chléb."
+			},
+			{
+				"slug": "rybi-pomazanky",
+				"name": "Rybí pomazánky",
+				"parent": "pomazanky",
+				"description": "Uzenou makrelu nebo tuňáka doplňte citronem, cibulkou a trochou čerstvého sýra.",
+				"meta_description": "Rybí pomazánky z makrely, sardinek i tuňáka pro rychlou večeři."
+			},
+			{
+				"slug": "vajecne-pomazanky",
+				"name": "Vaječné pomazánky",
+				"parent": "pomazanky",
+				"description": "Vajíčka natvrdo nasekejte nahrubo nebo je utřete dohladka. Pažitka a hořčice jim dodají říz.",
+				"meta_description": "Vajíčkové pomazánky s jogurtem, tvarohem nebo majonézou."
+			},
+			{
+				"slug": "lusteninove-pomazanky",
+				"name": "Luštěninové pomazánky",
+				"parent": "pomazanky",
+				"description": "Z cizrny, fazolí i čočky vykouzlíte hladkou pomazánku. Přidejte citronovou šťávu a oblíbené koření.",
+				"meta_description": "Hummus, fazolové a čočkové pomazánky k pečivu i zelenině."
+			},
+			{
+				"slug": "prilohy",
+				"name": "Přílohy",
+				"parent": null,
+				"description": "K omáčce patří knedlík, k pečeni brambory a ke kari voňavá rýže. Najděte k hlavnímu jídlu ten pravý doprovod.",
+				"meta_description": "Přílohy k masu, zelenině i omáčkám s postupy krok za krokem."
+			},
+			{
+				"slug": "knedliky",
+				"name": "Knedlíky",
+				"parent": "prilohy",
+				"description": "Vyberte si houskový, bramborový nebo karlovarský knedlík a připravte ho ve vodě či v páře.",
+				"meta_description": "Domácí přílohové knedlíky ke guláši, pečeni a českým omáčkám."
+			},
+			{
+				"slug": "bramborove-prilohy",
+				"name": "Bramborové přílohy",
+				"parent": "prilohy",
+				"description": "Brambory můžete opéct s rozmarýnem nebo jen omastit máslem a posypat petrželkou.",
+				"meta_description": "Pečené, vařené a šťouchané brambory jako příloha k hlavnímu jídlu."
+			},
+			{
+				"slug": "prilohova-ryze",
+				"name": "Přílohová rýže",
+				"parent": "prilohy",
+				"description": "K jemné omáčce se hodí sypká rýže, k výraznému kari zkuste voňavou basmati.",
+				"meta_description": "Jak připravit rýži jako přílohu na sporáku i v troubě."
+			},
+			{
+				"slug": "kase",
+				"name": "Kaše",
+				"parent": "prilohy",
+				"description": "Bramborovou kaši zkuste zjemnit máslem nebo část brambor nahraďte pečeným celerem.",
+				"meta_description": "Jemné přílohové kaše a pyré z brambor, zeleniny i luštěnin."
+			},
+			{
+				"slug": "omacky-a-dipy",
+				"name": "Omáčky a dipy",
+				"parent": null,
+				"description": "Od teplé omáčky na těstoviny po studený dip k zelenině. Vyberte si, čím doladíte hotové jídlo.",
+				"meta_description": "Omáčky, dipy, dresinky a marinády k masu, zelenině i salátům."
+			},
+			{
+				"slug": "omacky",
+				"name": "Omáčky",
+				"parent": "omacky-a-dipy",
+				"description": "Z výpeku, zeleniny nebo hub připravíte omáčku ke knedlíkům, masu i těstovinám.",
+				"meta_description": "Samostatné recepty na domácí omáčky včetně smetanových a rajčatových."
+			},
+			{
+				"slug": "dipy",
+				"name": "Dipy",
+				"parent": "omacky-a-dipy",
+				"description": "Postavte na stůl misku bylinkového nebo avokádového dipu a přidejte nakrájenou zeleninu.",
+				"meta_description": "Domácí dipy k pečeným bramborám, zelenině i grilovanému masu."
+			},
+			{
+				"slug": "dresinky",
+				"name": "Dresinky",
+				"parent": "omacky-a-dipy",
+				"description": "Zálivku snadno promícháte ve skleničce. Vyzkoušejte spojení hořčice, oleje a citronové šťávy.",
+				"meta_description": "Salátové zálivky a dresinky od lehkých vinaigret po jogurtové."
+			},
+			{
+				"slug": "marinady",
+				"name": "Marinády",
+				"parent": "omacky-a-dipy",
+				"description": "Zkombinujte bylinky, koření a olej podle toho, co chcete péct nebo grilovat.",
+				"meta_description": "Marinády na maso, ryby, tofu i zeleninu před pečením a grilováním."
+			},
+			{
+				"slug": "pecivo",
+				"name": "Pečivo",
+				"parent": null,
+				"description": "Upečte si vlastní bochník, křupavé housky nebo sladké pečivo ke kávě. Vůně z trouby svolá všechny ke stolu.",
+				"meta_description": "Domácí chléb, rohlíky, housky a sladké i slané pečivo."
+			},
+			{
+				"slug": "chleb",
+				"name": "Chléb",
+				"parent": "pecivo",
+				"description": "Křupavá kůrka a vláčná střídka začínají výběrem mouky. Zkuste bochník z kvásku nebo droždí.",
+				"meta_description": "Domácí chléb z pšeničné a žitné mouky pro začátečníky i zkušené pekaře."
+			},
+			{
+				"slug": "housky",
+				"name": "Housky",
+				"parent": "pecivo",
+				"description": "Zapleťte měkké těsto do malých housek a před pečením je posypte mákem nebo kmínem.",
+				"meta_description": "Domácí housky a rohlíky na snídani i k polévce."
+			},
+			{
+				"slug": "slane-pecivo",
+				"name": "Slané pečivo",
+				"parent": "pecivo",
+				"description": "Na cestu i na oslavu se hodí křupavé tyčinky, plnění šneci nebo sýrové rohlíčky.",
+				"meta_description": "Slané pečivo z kynutého, listového i křehkého těsta."
+			},
+			{
+				"slug": "sladke-pecivo",
+				"name": "Sladké pečivo",
+				"parent": "pecivo",
+				"description": "Vánočka s mandlemi, loupáky nebo voňavé uzly se skořicí zpříjemní víkendovou snídani.",
+				"meta_description": "Recepty na sladké pečivo k ranní kávě, kakau nebo odpolednímu čaji."
+			},
+			{
+				"slug": "dezerty",
+				"name": "Dezerty a moučníky",
+				"parent": null,
+				"description": "Něco sladkého po obědě nebo celý plech pro návštěvu? Vyberte si ovocný koláč, krémové řezy i dezert bez pečení.",
+				"meta_description": "Dezerty a moučníky od rychlých buchet po slavnostní dorty, cukroví a poháry."
+			},
+			{
+				"slug": "dorty",
+				"name": "Dorty",
+				"parent": "dezerty",
+				"description": "Vyberte korpus, krém a ovoce pro oslavence. Vedle patrových dortů zkuste také jednoduchý nepečený.",
+				"meta_description": "Dorty k narozeninám i na neděli s náplněmi a zdobením."
+			},
+			{
+				"slug": "kolace",
+				"name": "Koláče",
+				"parent": "dezerty",
+				"description": "Podle sezóny sáhněte po švestkách, meruňkách nebo jablkách. Ovoce doplňte tvarohem či máslovou drobenkou.",
+				"meta_description": "Ovocné, kynuté a křehké koláče na plech i do kulaté formy."
+			},
+			{
+				"slug": "buchty",
+				"name": "Buchty",
+				"parent": "dezerty",
+				"description": "Zkuste české buchty plněné povidly nebo rychlou hrníčkovou buchtu na plech.",
+				"meta_description": "Domácí buchty s tvarohem, ovocem, mákem i povidly."
+			},
+			{
+				"slug": "rezy",
+				"name": "Řezy",
+				"parent": "dezerty",
+				"description": "Vrstvy těsta a krému nejlépe vyniknou po vychlazení. Připravte si řezy na plech pro celou rodinu.",
+				"meta_description": "Krémové, čokoládové i ovocné řezy s polevou a náplní."
+			},
+			{
+				"slug": "cukrovi",
+				"name": "Cukroví",
+				"parent": "dezerty",
+				"description": "Od prvního vykrojeného lineckého po poslední nepečenou kuličku. Sestavte si vlastní krabici svátečního cukroví.",
+				"meta_description": "Vánoční cukroví, vanilkové rohlíčky a další pečené i nepečené drobnosti."
+			},
+			{
+				"slug": "pohary",
+				"name": "Poháry",
+				"parent": "dezerty",
+				"description": "Do skleniček vrstvěte ovoce, piškoty a lehký krém. Každý dostane vlastní porci.",
+				"meta_description": "Sladké poháry a dezerty do skleniček s ovocem, krémem i zmrzlinou."
+			},
+			{
+				"slug": "zmrzliny",
+				"name": "Zmrzliny",
+				"parent": "dezerty",
+				"description": "Zralé ovoce proměňte v sorbet nebo připravte jemnou smetanovou zmrzlinu.",
+				"meta_description": "Recepty na domácí zmrzliny a sorbety do kornoutku i poháru."
+			},
+			{
+				"slug": "napoje",
+				"name": "Nápoje",
+				"parent": null,
+				"description": "V létě osvěží domácí limonáda, v zimě zahřeje hrnek čokolády. Tady si vyberete pití pro každou příležitost.",
+				"meta_description": "Studené i teplé nápoje, domácí limonády a míchané koktejly."
+			},
+			{
+				"slug": "limonady",
+				"name": "Limonády",
+				"parent": "napoje",
+				"description": "Rozmačkejte ovoce, přidejte čerstvé bylinky a dolijte vodou. Sladkost si upravte podle chuti.",
+				"meta_description": "Domácí limonády z citrusů, bobulového ovoce i bylinek."
+			},
+			{
+				"slug": "koktejly",
+				"name": "Koktejly",
+				"parent": "napoje",
+				"description": "Pro slavnostní přípitek i letní posezení zkuste míchané nápoje s ovocem a ledem.",
+				"meta_description": "Koktejly s alkoholem i nealkoholické varianty na oslavu."
+			},
+			{
+				"slug": "teple-napoje",
+				"name": "Teplé nápoje",
+				"parent": "napoje",
+				"description": "Po procházce přijde vhod hrnek kořeněného čaje, punče nebo horké čokolády.",
+				"meta_description": "Recepty na teplé nápoje pro chladná rána a dlouhé večery."
+			},
+			{
+				"slug": "zavareniny-a-nakladani",
+				"name": "Zavařeniny a nakládání",
+				"parent": null,
+				"description": "Uchovejte si část letní úrody ve sklenicích. Z ovoce připravte džem nebo kompot a zeleninu naložte do láku.",
+				"meta_description": "Zavařeniny, domácí džemy, kompoty a nakládaná zelenina."
+			},
+			{
+				"slug": "dzemy",
+				"name": "Džemy",
+				"parent": "zavareniny-a-nakladani",
+				"description": "Jahody, rybíz i meruňky se hodí na domácí džem k pečivu nebo na slepování cukroví.",
+				"meta_description": "Ovocné džemy a marmelády z jednotlivých druhů ovoce i jejich kombinací."
+			},
+			{
+				"slug": "kompoty",
+				"name": "Kompoty",
+				"parent": "zavareniny-a-nakladani",
+				"description": "Půlky meruněk nebo hrušek ve sladkém nálevu doplní oběd i sladký moučník.",
+				"meta_description": "Ovocné kompoty z letní i podzimní úrody."
+			},
+			{
+				"slug": "nakladana-zelenina",
+				"name": "Nakládaná zelenina",
+				"parent": "zavareniny-a-nakladani",
+				"description": "K pečenému masu nebo do sendviče se hodí křupavé okurky, cibulky i barevná zeleninová směs.",
+				"meta_description": "Nakládané okurky, papriky a další zelenina ve sladkokyselém nálevu."
+			},
+			{
+				"slug": "zaklady",
+				"name": "Základy, těsta a krémy",
+				"parent": null,
+				"description": "Když potřebujete jen těsto na koláč, náplň do dortu nebo zavářku do vývaru, začněte právě tady.",
+				"meta_description": "Základní recepty na těsta, krémy, polevy a zavářky pro další vaření."
+			},
+			{
+				"slug": "testa",
+				"name": "Těsta",
+				"parent": "zaklady",
+				"description": "Každé těsto potřebuje jinou péči. Vyberte si základ na pizzu, křehký koláč nebo kynuté buchty.",
+				"meta_description": "Domácí těsta pro sladké i slané pečení a vaření."
+			},
+			{
+				"slug": "kremy",
+				"name": "Krémy",
+				"parent": "zaklady",
+				"description": "Lehký vanilkový krém se hodí do pohárů, pevnější máslový zase na zdobení dortu.",
+				"meta_description": "Náplně a krémy do dortů, řezů a drobného cukroví."
+			},
+			{
+				"slug": "polevy",
+				"name": "Polevy",
+				"parent": "zaklady",
+				"description": "Lesklá čokoládová vrstva nebo pár kapek citronové polevy dodají moučníku poslední tečku.",
+				"meta_description": "Polevy na dorty, perníčky, řezy i bábovky."
+			},
+			{
+				"slug": "zavarky",
+				"name": "Zavářky",
+				"parent": "zaklady",
+				"description": "K čirému vývaru zkuste domácí nudle, malé nočky nebo voňavé játrové knedlíčky.",
+				"meta_description": "Zavářky do polévek od drobení po domácí knedlíčky."
+			}
+		]
+	},
+	"meal": {
+		"name": "Podle denního jídla",
+		"rule": "Vyberte denní jídla, ke kterým se recept běžně podává.",
+		"items": [
+			{
+				"slug": "snidane",
+				"name": "Snídaně",
+				"parent": null,
+				"description": "Na všední ráno zkuste rychlou kaši nebo vejce, o víkendu si dopřejte lívance s ovocem.",
+				"meta_description": "Sladké i slané snídaně pro rychlá rána a pomalé víkendy."
+			},
+			{
+				"slug": "svacina",
+				"name": "Svačina",
+				"parent": null,
+				"description": "Co přibalit do školy, do práce nebo na výlet? Střídejte plněné pečivo, ovoce a jogurtové svačiny.",
+				"meta_description": "Svačiny do krabičky i na doma ze snadno dostupných surovin."
+			},
+			{
+				"slug": "obed",
+				"name": "Oběd",
+				"parent": null,
+				"description": "Od rychlého oběda pro jednoho po nedělní pečeni. Vyberte si podle času a toho, co máte po ruce.",
+				"meta_description": "Tipy na oběd do práce, pro rodinu i na sváteční stůl."
+			},
+			{
+				"slug": "vecere",
+				"name": "Večeře",
+				"parent": null,
+				"description": "Po dlouhém dni se hodí jednoduchá pánev, miska salátu nebo zapečené těstoviny. O víkendu zkuste večeři pro dva.",
+				"meta_description": "Inspirace na teplé i studené večeře pro jednoho i celou rodinu."
+			}
+		]
+	},
+	"ingredient": {
+		"name": "Podle hlavní suroviny",
+		"rule": "Vyberte určující suroviny hotového pokrmu. Koření, ozdoby a drobné přísady vynechte.",
+		"items": [
+			{
+				"slug": "kureci-maso",
+				"name": "Kuřecí maso",
+				"parent": null,
+				"description": "Prsa se hodí na rychlou pánev, stehna zase na pomalé pečení. Zkuste i kuřecí kousky do salátu nebo tortilly.",
+				"meta_description": "Kuřecí recepty z prsou, stehen i celého kuřete na pánvi a v troubě."
+			},
+			{
+				"slug": "kruti-maso",
+				"name": "Krůtí maso",
+				"parent": null,
+				"description": "Z krůtích prsou připravíte plátky a závitky, z mletého masa šťavnaté placičky.",
+				"meta_description": "Krůtí maso na bylinkách, s omáčkou i jako pečeně pro rodinu."
+			},
+			{
+				"slug": "veprove-maso",
+				"name": "Vepřové maso",
+				"parent": null,
+				"description": "Křehká panenka potřebuje krátkou úpravu, bůčku zase svědčí delší pečení. Vyberte podle kusu masa.",
+				"meta_description": "Recepty z vepřové krkovice, kýty, panenky a bůčku."
+			},
+			{
+				"slug": "hovezi-maso",
+				"name": "Hovězí maso",
+				"parent": null,
+				"description": "Z kližky uvaříte poctivý guláš, z líček pomalu dušenou večeři. Na rychlou přípravu sáhněte po steaku.",
+				"meta_description": "Hovězí maso od českých omáček a gulášů po steaky a pečeně."
+			},
+			{
+				"slug": "mlete-maso",
+				"name": "Mleté maso",
+				"parent": null,
+				"description": "Vytvarujte karbanátky, naplňte papriky nebo připravte masové kuličky v rajčatové omáčce.",
+				"meta_description": "Jídla z mletého masa na pánev, do trouby i do omáček."
+			},
+			{
+				"slug": "ostatni-maso",
+				"name": "Ostatní maso",
+				"parent": null,
+				"description": "Když dostanete chuť na králíka, jehněčí, kachnu nebo zvěřinu, vyberte si vhodnou úpravu i přílohu.",
+				"meta_description": "Recepty z králíka, kachny, jehněčího masa, zvěřiny a dalších druhů masa."
+			},
+			{
+				"slug": "ryby-a-morske-plody",
+				"name": "Ryby a mořské plody",
+				"parent": null,
+				"description": "Od českého kapra a pstruha po lososa, krevety a mušle. Jemnou chuť doplní citron a čerstvé bylinky.",
+				"meta_description": "Ryby a mořské plody na pánvi, v troubě i na grilu."
+			},
+			{
+				"slug": "brambory",
+				"name": "Brambory",
+				"parent": null,
+				"description": "Z jedné suroviny připravíte bramboráky, knedlíky i celý pekáč zapečených brambor.",
+				"meta_description": "Bramborové recepty od polévek přes hlavní jídla až po přílohy."
+			},
+			{
+				"slug": "testoviny",
+				"name": "Těstoviny",
+				"parent": null,
+				"description": "Vyberte si špagety s omáčkou, voňavé lasagne nebo studený salát do krabičky. Každý tvar se hodí k něčemu jinému.",
+				"meta_description": "Recepty s těstovinami včetně salátů, zapékaných jídel i rychlých večeří."
+			},
+			{
+				"slug": "ryze",
+				"name": "Rýže",
+				"parent": null,
+				"description": "Kulatá zrna se hodí na rizoto a nákyp, dlouhá zase jako příloha. Zkuste také rýži smaženou se zeleninou.",
+				"meta_description": "Rýžové pokrmy nasladko i naslano, od nákypu po restovanou rýži."
+			},
+			{
+				"slug": "zelenina",
+				"name": "Zelenina",
+				"parent": null,
+				"description": "Upečte kořenovou zeleninu, naplňte papriky nebo připravte svěží salát z toho, co právě dozrává.",
+				"meta_description": "Zeleninová jídla podle sezóny, od lehkých salátů po plněnou zeleninu."
+			},
+			{
+				"slug": "ovoce",
+				"name": "Ovoce",
+				"parent": null,
+				"description": "Čerstvé bobule patří na lívance, jablka do závinu a švestky do knedlíků. Využijte úrodu až do posledního kousku.",
+				"meta_description": "Ovocné recepty na koláče, sladká jídla, nápoje i zavařeniny."
+			},
+			{
+				"slug": "houby",
+				"name": "Houby",
+				"parent": null,
+				"description": "Lesní houby rozvoní polévku i omáčku. Když není sezóna, zkuste plněné žampiony nebo hlívu na pánvi.",
+				"meta_description": "Jídla z hub včetně smaženice, houbových omáček a zapékaných žampionů."
+			},
+			{
+				"slug": "lusteniny",
+				"name": "Luštěniny",
+				"parent": null,
+				"description": "Z čočky, fazolí a cizrny připravíte hustou polévku, salát do práce i základ pomazánky.",
+				"meta_description": "Recepty z čočky, fazolí, hrachu a cizrny na celý týden."
+			},
+			{
+				"slug": "vejce",
+				"name": "Vejce",
+				"parent": null,
+				"description": "Vejce jsou základem nadýchané omelety, míchaných vajíček i vydatné pomazánky. Vyzkoušejte je také k večeři.",
+				"meta_description": "Vaječné recepty na snídani, rychlý oběd i studenou večeři."
+			},
+			{
+				"slug": "syry",
+				"name": "Sýry",
+				"parent": null,
+				"description": "Čerstvý sýr se hodí do náplní, výrazný vyzrálý sýr zase do omáčky nebo na zapékání.",
+				"meta_description": "Sýrová jídla, pomazánky a slané pečení z čerstvých i vyzrálých sýrů."
+			},
+			{
+				"slug": "tofu",
+				"name": "Tofu",
+				"parent": null,
+				"description": "Pevné tofu osušte a opečte dokřupava. Jemnější druh zkuste rozmixovat do krému nebo pomazánky.",
+				"meta_description": "Tofu v marinádách, zeleninových směsích, salátech i pomazánkách."
+			}
+		]
+	},
+	"method": {
+		"name": "Podle způsobu přípravy",
+		"rule": "Označte podstatné techniky uvedené v postupu.",
+		"items": [
+			{
+				"slug": "peceni",
+				"name": "Pečení",
+				"parent": null,
+				"description": "Trouba zvládne nedělní pečeni, křupavý chléb i plech buchet. Vyberte si, co dnes provoní kuchyni.",
+				"meta_description": "Pečená jídla, pečivo a moučníky připravované v troubě."
+			},
+			{
+				"slug": "vareni",
+				"name": "Vaření",
+				"parent": null,
+				"description": "Přiveďte vodu nebo vývar k varu a pusťte se do domácích noků, polévek nebo knedlíků.",
+				"meta_description": "Pokrmy připravované vařením ve vodě, vývaru nebo v páře."
+			},
+			{
+				"slug": "smazeni",
+				"name": "Smažení",
+				"parent": null,
+				"description": "Na dobře rozehřáté pánvi vzniknou křupavé řízky, zeleninové placičky i sladké koblihy.",
+				"meta_description": "Smažená jídla v trojobalu, těstíčku i bez obalu."
+			},
+			{
+				"slug": "duseni",
+				"name": "Dušení",
+				"parent": null,
+				"description": "Mírný žár, poklička a trochu tekutiny promění tužší kousky masa v měkké sousto se šťávou.",
+				"meta_description": "Dušené maso a zelenina v lehké šťávě i husté omáčce."
+			},
+			{
+				"slug": "grilovani",
+				"name": "Grilování",
+				"parent": null,
+				"description": "Na rozpálený rošt patří špízy, ryby, sýr i zelenina. Vyzkoušejte nové kombinace s bylinkami.",
+				"meta_description": "Jídla připravovaná přímo na grilu od zeleniny po šťavnaté maso."
+			},
+			{
+				"slug": "zapekani",
+				"name": "Zapékání",
+				"parent": null,
+				"description": "Navrstvěte těstoviny, brambory nebo zeleninu do pekáčku a nechte povrch zezlátnout.",
+				"meta_description": "Zapékané pokrmy se sýrem, vejci, masem i zeleninou."
+			},
+			{
+				"slug": "bez-vareni",
+				"name": "Bez vaření",
+				"parent": null,
+				"description": "Dnes nechte sporák vypnutý. Z čerstvých surovin vykouzlíte salát, pomazánku nebo nepečený dezert.",
+				"meta_description": "Jídla připravená bez tepelné úpravy pro horké dny i rychlé pohoštění."
+			},
+			{
+				"slug": "v-jednom-hrnci",
+				"name": "V jednom hrnci",
+				"parent": null,
+				"description": "Když se příloha vaří společně s hlavním jídlem, nasákne šťávu a po večeři zbude méně nádobí.",
+				"meta_description": "Recepty, na které vám vystačí jeden hrnec, pánev nebo pekáč."
+			},
+			{
+				"slug": "pomaly-hrnec",
+				"name": "Pomalý hrnec",
+				"parent": null,
+				"description": "Připravte suroviny do pomalého hrnce a nechte dlouhý čas pracovat za vás. Zkuste trhané maso i vývary.",
+				"meta_description": "Postupy pro pomalý hrnec včetně dušených jídel a masových omáček."
+			},
+			{
+				"slug": "horkovzdusna-friteza",
+				"name": "Horkovzdušná fritéza",
+				"parent": null,
+				"description": "Horký vzduch opeče malé porce brambor, kuřecích kousků i zeleniny. Koš nepřeplňujte, aby vzduch mohl proudit.",
+				"meta_description": "Recepty do horkovzdušné fritézy na přílohy, chuťovky i hlavní chody."
+			}
+		]
+	},
+	"cuisine": {
+		"name": "Podle kuchyně",
+		"rule": "Vycházejte z původu pokrmu nebo zřetelné inspirace. Při nejistotě kuchyni vynechte.",
+		"items": [
+			{
+				"slug": "ceska-kuchyne",
+				"name": "Česká kuchyně",
+				"parent": null,
+				"description": "Od svíčkové s knedlíkem po povidlové koláče. Vraťte se k jídlům, která se v českých rodinách předávají po generace.",
+				"meta_description": "Česká domácí kuchyně, omáčky, polévky, pečeně a tradiční moučníky."
+			},
+			{
+				"slug": "slovenska-kuchyne",
+				"name": "Slovenská kuchyně",
+				"parent": null,
+				"description": "Brambory, brynza a kysané zelí tvoří základ mnoha slovenských jídel. Vyzkoušejte halušky, pirohy i kapustnici.",
+				"meta_description": "Slovenské speciality z brambor, ovčího sýra a zelí."
+			},
+			{
+				"slug": "italska-kuchyne",
+				"name": "Italská kuchyně",
+				"parent": null,
+				"description": "Rajčata, olivový olej a bazalka provoní omáčku i čerstvou pizzu. Na závěr si dopřejte tiramisu.",
+				"meta_description": "Italské recepty na těstoviny, pizzu, rizota i dezerty."
+			},
+			{
+				"slug": "francouzska-kuchyne",
+				"name": "Francouzská kuchyně",
+				"parent": null,
+				"description": "Ze zeleniny připravte provensálské ratatouille, z křehkého těsta zase slaný koláč se smetanovou náplní.",
+				"meta_description": "Francouzské domácí recepty od zeleninových jídel po pečivo a dezerty."
+			},
+			{
+				"slug": "recka-kuchyne",
+				"name": "Řecká kuchyně",
+				"parent": null,
+				"description": "Olivy, feta, oregano a citron dodají svěžest salátům i grilovanému masu. Přidejte misku tzatziki.",
+				"meta_description": "Řecké saláty, masové špízy, zeleninová jídla a jogurtové dipy."
+			},
+			{
+				"slug": "spanelska-kuchyne",
+				"name": "Španělská kuchyně",
+				"parent": null,
+				"description": "Pro více lidí se hodí velká pánev paelly. K posezení s přáteli připravte několik druhů drobných tapas.",
+				"meta_description": "Španělské recepty na paellu, tapas, gazpacho a bramborovou tortillu."
+			},
+			{
+				"slug": "mexicka-kuchyne",
+				"name": "Mexická kuchyně",
+				"parent": null,
+				"description": "Do tortilly zabalte fazole, kořeněné maso a zeleninu. Chuť dolaďte limetou a čerstvou salsou.",
+				"meta_description": "Mexická jídla s tortillami, kukuřicí, chilli, fazolemi a avokádem."
+			},
+			{
+				"slug": "indicka-kuchyne",
+				"name": "Indická kuchyně",
+				"parent": null,
+				"description": "Rozvoňte na pánvi koření a připravte čočkový dál nebo krémové kari. K omáčce podávejte rýži nebo placky.",
+				"meta_description": "Indické recepty na kari, luštěninová jídla a voňavé přílohy."
+			},
+			{
+				"slug": "cinska-kuchyne",
+				"name": "Čínská kuchyně",
+				"parent": null,
+				"description": "Než rozpálíte wok, nakrájejte všechny suroviny. Při rychlém restování pak zelenina zůstane křupavá.",
+				"meta_description": "Jídla inspirovaná čínskou kuchyní, restované nudle, zelenina a maso."
+			},
+			{
+				"slug": "japonska-kuchyne",
+				"name": "Japonská kuchyně",
+				"parent": null,
+				"description": "Od misek rýže a vývaru s nudlemi až po domácí sushi. Vyzkoušejte kombinace misa, sezamu a sójové omáčky.",
+				"meta_description": "Japonská kuchyně doma s rýží, nudlemi, rybami a zeleninou."
+			},
+			{
+				"slug": "thajska-kuchyne",
+				"name": "Thajská kuchyně",
+				"parent": null,
+				"description": "V thajských jídlech se potkává kyselá limetka, chilli a sladkost kokosového mléka. Zkuste kari i nudle pad thai.",
+				"meta_description": "Thajské recepty na voňavé polévky, kari a rýžové nudle."
+			},
+			{
+				"slug": "vietnamska-kuchyne",
+				"name": "Vietnamská kuchyně",
+				"parent": null,
+				"description": "Vývar na phở potřebuje čas, čerstvé závitky zase pořádnou hrst bylinek. Vyberte si podle chuti.",
+				"meta_description": "Vietnamské polévky, nudlové misky a závitky s čerstvými bylinkami."
+			},
+			{
+				"slug": "ostatni-kuchyne",
+				"name": "Ostatní kuchyně",
+				"parent": null,
+				"description": "Vydejte se od marockého kuskusu po blízkovýchodní pomazánky. Objevte další krajové kombinace surovin a koření.",
+				"meta_description": "Recepty z dalších světových kuchyní a regionální speciality."
+			}
+		]
+	},
+	"diet": {
+		"name": "Podle stravování",
+		"rule": "Ověřte celé složení včetně vývarů a dochucovadel. Při nejistotě nezařazujte. Dietní štítky vyžadují redakční kontrolu.",
+		"items": [
+			{
+				"slug": "bezmase",
+				"name": "Bezmasé",
+				"parent": null,
+				"description": "Co vařit, když chcete vynechat maso i ryby? Zkuste bramborové placky, těstoviny se sýrem nebo zeleninový pekáč.",
+				"meta_description": "Bezmasá hlavní jídla, polévky i večeře ze zeleniny, luštěnin a vajec."
+			},
+			{
+				"slug": "vegetarianske",
+				"name": "Vegetariánské",
+				"parent": null,
+				"description": "Inspirujte se jídly ze zeleniny, luštěnin, sýrů i vajec. U vývarů, sýrů a želírujících směsí ověřte původ surovin.",
+				"meta_description": "Vegetariánské recepty bez masa a ryb pro každodenní vaření."
+			},
+			{
+				"slug": "veganske",
+				"name": "Veganské",
+				"parent": null,
+				"description": "Luštěniny, tofu a ořechy se uplatní v hlavních jídlech i krémech. Zkuste oblíbené recepty v rostlinné podobě.",
+				"meta_description": "Rostlinné recepty bez masa, vajec, mléčných výrobků a dalších živočišných přísad."
+			},
+			{
+				"slug": "bezlepkove",
+				"name": "Bezlepkové",
+				"parent": null,
+				"description": "Vyzkoušejte jídla z rýže, pohanky nebo brambor. Před přípravou vždy ověřte označení konkrétních výrobků a případné stopy lepku.",
+				"meta_description": "Inspirace pro vaření a pečení bez lepku z přirozeně bezlepkových surovin."
+			},
+			{
+				"slug": "bezlaktozove",
+				"name": "Bezlaktózové",
+				"parent": null,
+				"description": "Zkuste kokosové mléko do kaše nebo bezlaktózové výrobky do omáček. U hotových přísad vždy zkontrolujte složení.",
+				"meta_description": "Nápady na jídla bez laktózy včetně variant s bezlaktózovými mléčnými výrobky."
+			},
+			{
+				"slug": "nizkosacharidove",
+				"name": "Nízkosacharidové",
+				"parent": null,
+				"description": "Místo části běžných příloh zkuste květák, cuketu nebo listovou zeleninu. Množství sacharidů závisí na velikosti porce.",
+				"meta_description": "Inspirace pro pokrmy s menším podílem sacharidů a zeleninovými přílohami."
+			}
+		]
+	},
+	"occasion": {
+		"name": "Podle příležitosti",
+		"rule": "Volte jen příležitosti, ke kterým se jídlo typicky hodí.",
+		"items": [
+			{
+				"slug": "vanoce",
+				"name": "Vánoce",
+				"parent": null,
+				"description": "Od prvního plechu cukroví až po štědrovečerní večeři. Naplánujte si pečení, polévku, salát i hlavní chod.",
+				"meta_description": "Vánoční recepty na cukroví, slavnostní polévky, kapra i bramborový salát."
+			},
+			{
+				"slug": "velikonoce",
+				"name": "Velikonoce",
+				"parent": null,
+				"description": "Na sváteční stůl upečte mazanec nebo beránka. Po koledě přijdou vhod recepty na využití vařených vajec.",
+				"meta_description": "Velikonoční nádivka, mazanec, beránek a jarní recepty s vejci."
+			},
+			{
+				"slug": "silvestr",
+				"name": "Silvestr",
+				"parent": null,
+				"description": "Na poslední večer v roce připravte několik druhů jednohubek, slané pečivo a něco k přípitku.",
+				"meta_description": "Silvestrovské pohoštění, chlebíčky, pomazánky a nápoje na dlouhý večer."
+			},
+			{
+				"slug": "valentyn",
+				"name": "Valentýn",
+				"parent": null,
+				"description": "Připravte večeři pro dva a zakončete ji malým čokoládovým dezertem s ovocem.",
+				"meta_description": "Valentýnské menu pro dva od předkrmu po sladkou tečku."
+			},
+			{
+				"slug": "narozeniny",
+				"name": "Narozeniny",
+				"parent": null,
+				"description": "Vyberte oslavenci dort na míru a doplňte ho drobným pohoštěním, které lze nachystat předem.",
+				"meta_description": "Narozeninové dorty, malé zákusky a slané občerstvení pro hosty."
+			},
+			{
+				"slug": "oslavy",
+				"name": "Oslavy",
+				"parent": null,
+				"description": "Na společném stole se dobře doplňují teplé i studené chuťovky. Přidejte pár sladkých soust a domácí limonádu.",
+				"meta_description": "Recepty na oslavy, rodinná setkání a pohoštění pro více lidí."
+			},
+			{
+				"slug": "grilovaci-sezona",
+				"name": "Grilovací sezóna",
+				"parent": null,
+				"description": "K rozpálenému grilu připravte marinádu, mísu salátu a dipy. Myslete i na pečivo a osvěžující pití.",
+				"meta_description": "Celé menu pro grilování od marinád přes přílohy až po domácí nápoje."
+			},
+			{
+				"slug": "piknik",
+				"name": "Piknik",
+				"parent": null,
+				"description": "Do košíku přibalte sendviče, slané pečivo a ovoce. Vyberte si jídla, která se snadno rozdělí i bez příboru.",
+				"meta_description": "Piknikové recepty do krabičky na výlet i odpoledne v parku."
+			}
+		]
+	}
+}

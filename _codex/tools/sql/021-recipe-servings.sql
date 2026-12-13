@@ -1,0 +1,2 @@
+ALTER TABLE recipes
+	ADD COLUMN servings SMALLINT UNSIGNED NULL DEFAULT NULL AFTER preparation_minutes;

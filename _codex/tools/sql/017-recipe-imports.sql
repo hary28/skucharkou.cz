@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS recipe_imports (
+	legacy_id INT UNSIGNED PRIMARY KEY,
+	title VARCHAR(100) NOT NULL,
+	slug VARCHAR(100) NOT NULL,
+	category_ids VARCHAR(40) NOT NULL,
+	ingredients TEXT NOT NULL,
+	procedure_text TEXT NOT NULL,
+	notes TEXT NOT NULL,
+	servings INT NOT NULL,
+	preparation_time VARCHAR(40) NOT NULL,
+	views INT NOT NULL,
+	votes_up INT NOT NULL,
+	votes_down INT NOT NULL,
+	has_photo TINYINT NOT NULL,
+	content_hash CHAR(40) NOT NULL,
+	status ENUM('pending','duplicate','processing','review','done','failed','skipped') NOT NULL,
+	recipe_id INT UNSIGNED NULL,
+	updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	INDEX queue_order (status, views, legacy_id),
+	INDEX popularity (views, legacy_id),
+	INDEX similar (content_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_czech_ci;

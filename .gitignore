@@ -1,8 +1,13 @@
 /vendor/
 /auth.json
 /config/local.neon
+/config/recipe-api.key
+/www/data/
 
 /log/*
 !/log/.gitignore
 /temp/*
 !/temp/.gitignore
+/_codex/*
+!/_codex/tools/
+!/_codex/update.sql

@@ -16,7 +16,11 @@
 		"nette/security": "^3.2",
 		"nette/utils": "^4.0",
 		"latte/latte": "^3.1",
-		"tracy/tracy": "^2.12.3"
+		"tracy/tracy": "^2.12.3",
+		"symfony/html-sanitizer": "7.4.*",
+		"surda/webloader-jm": "^2.0",
+		"scssphp/scssphp": "^2.1",
+		"mrclay/jsmin-php": "^2.3"
 	},
 	"require-dev": {
 		"nette/tester": "^2.5",
