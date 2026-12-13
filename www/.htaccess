@@ -3,6 +3,15 @@
 # Allow access to all resources by default
 Require all granted
 
+# Block leftover public copies after moving Adminer into the application.
+<FilesMatch "(?i)^(?:_-_)?adminer\.php.*$">
+	Require all denied
+</FilesMatch>
+
+<IfModule mod_mime.c>
+	AddType application/manifest+json .webmanifest
+</IfModule>
+
 # Disable directory listing for security reasons
 <IfModule mod_autoindex.c>
 	Options -Indexes
@@ -11,19 +20,32 @@ Require all granted
 # Enable pretty URLs (removing the need for "index.php" in the URL)
 <IfModule mod_rewrite.c>
 	RewriteEngine On
+	RewriteRule ^(?:api/|oauth/token$) - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-	# Uncomment the next line if you want to set the base URL for rewrites
-	# RewriteBase /
+	# Route only OAuth discovery through Nette. Keep ACME challenges on disk.
+	RewriteRule ^\.well-known/oauth-(?:authorization-server|protected-resource(?:/api/mcp)?)$ index.php [END]
 
 	# Permit requests to the '.well-known' directory (used for SSL verification and more)
 	RewriteRule ^\.well-known/ - [L]
 
+	# REQUEST_URI contains the hosting rewrite. Use the original public path instead.
+	RewriteCond %{HTTP_HOST} ^(?:www\.)?skucharkou\.cz(?::[0-9]+)?$ [NC]
+	RewriteCond %{HTTPS} !=on [OR]
+	RewriteCond %{HTTP_HOST} ^skucharkou\.cz(?::[0-9]+)?$ [NC,OR]
+	RewriteCond %{THE_REQUEST} \s/+domains/skucharkou\.cz/www[/\s?] [NC]
+	RewriteCond %{THE_REQUEST} \s/+(?:domains/skucharkou\.cz/www(?:/+|(?=[?\s])))*([^?\s]*) [NC]
+	RewriteRule ^ - [E=PUBLIC_PATH:/%1]
+
+	# Preserve request bodies for API calls and forms.
+	RewriteCond %{ENV:PUBLIC_PATH} !^$
+	RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
+	RewriteRule ^ https://www.skucharkou.cz%{ENV:PUBLIC_PATH} [R=308,L,NE]
+
+	RewriteCond %{ENV:PUBLIC_PATH} !^$
+	RewriteRule ^ https://www.skucharkou.cz%{ENV:PUBLIC_PATH} [R=301,L,NE]
+
 	# Block access to hidden files (starting with a dot) and URLs resembling WordPress admin paths
 	RewriteRule /\.|^\.|^wp-(login|admin|includes|content) - [F]
-
-	# Force usage of HTTPS (secure connection). Uncomment if you have SSL setup.
-	# RewriteCond %{HTTPS} !on
-	# RewriteRule .? https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
 	# Return 404 for missing files with specific extensions (images, scripts, styles, archives)
 	RewriteCond %{REQUEST_FILENAME} !-f
