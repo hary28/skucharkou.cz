@@ -1,0 +1,59 @@
+{block title}Revize #{$revision->id} · {$recipe->title}{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na revize</a>
+{/block}
+
+{block pageActions}
+	<a n:if="$recipe->is_published" n:href=":Frontend:Recipe:detail, slug: $recipe->slug"
+		class="btn btn-outline-secondary" target="_blank" rel="noopener noreferrer">Otevřít veřejný recept</a>
+{/block}
+
+{block content}
+	<section class="card form-panel revision-panel">
+		<p>Návrh z {$revision->created_at|date:'j. n. Y H:i'}</p>
+		{if $revision->status !== 'review'}
+			<p class="alert alert-info">
+				{$revision->status === 'approved' ? 'Schváleno' : 'Zamítnuto'} dne {$revision->decided_at|date:'j. n. Y H:i'}
+				· správce #{$revision->decided_by}
+			</p>
+		{elseif !$current}
+			<p class="alert alert-warning">Recept se od podání návrhu změnil. Tuto revizi lze pouze zamítnout.</p>
+		{/if}
+		<section n:foreach="$changes as $key => $change" class="revision-change">
+			<h2 class="revision-label">{$change['label']}</h2>
+			<div class="revision-columns">
+				<div n:foreach="['before' => 'Původní verze', 'after' => 'Návrh'] as $side => $label" class="revision-value">
+					<strong class="revision-heading">{$label}</strong>
+					{var $value = $change[$side]}
+					{if $key === 'image_path'}
+						{if $side === 'after' && $revision->status === 'rejected'}
+							Zamítnutá fotografie byla odstraněna.
+						{elseif $value}
+							<img src="{$basePath}/{$value|imageGenerator:false, 600, 600}" class="recipe-preview" alt="{$label}">
+						{else}
+							Bez fotografie
+						{/if}
+					{else}
+						{if $value === ''}
+							Neuvedeno
+						{elseif $key === 'description_html'}
+							{=App\Model\Recipe\RecipeText::sanitize($value)|noescape}
+						{else}
+							{$value|breaklines}
+						{/if}
+					{/if}
+				</div>
+			</div>
+		</section>
+		{if $revision->status === 'review'}
+			<form n:name="decisionForm" class="revision-decision">
+				<p n:foreach="$form->getErrors() as $error" class="alert alert-danger">{$error}</p>
+				<div class="revision-buttons">
+					{if $current}{input approve}{/if}
+					{input delete}
+				</div>
+			</form>
+		{/if}
+	</section>
+{/block}

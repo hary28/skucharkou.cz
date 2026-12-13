@@ -1,0 +1,33 @@
+.editor-dialog {
+	--bs-modal-width: 34rem;
+}
+.editor-body {
+	min-height: 0;
+
+	> [role='status']:not(.alert) {
+		margin: 0 0 0.4rem;
+		color: var(--muted);
+	}
+	.form-panel {
+		max-width: none;
+		border: 0;
+		border-radius: 0;
+		padding: 0;
+		background: transparent;
+		box-shadow: none;
+	}
+}
+.editor-discard {
+	padding: 0.7rem 1rem;
+	background: var(--warning);
+	color: var(--warning-ink);
+
+	p {
+		margin: 0 0 0.45rem;
+	}
+	> div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+	}
+}

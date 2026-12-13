@@ -1,0 +1,43 @@
+{block title}Kategorie receptů{/block}
+
+{block pageBreadcrumb}
+	<a n:href=":Backend:Catalogs:default">Zpět na číselníky</a>
+{/block}
+
+{block pageActions}
+	<a n:href="create" class="btn btn-primary btn-add" data-admin-modal>Přidat kategorii</a>
+{/block}
+
+{block content}
+	<div class="category-picker" hidden>
+		<input type="search" class="form-control" placeholder="Hledat kategorii…" aria-label="Hledat kategorii" autocomplete="off">
+		<span role="status" hidden>Žádná kategorie neodpovídá hledání.</span>
+	</div>
+	<details n:foreach="$groups as $section => $categories" class="card category-section" n:attr="open: $iterator->first">
+		<summary>{$section} ({count($categories)})</summary>
+		<ul class="accounts" role="list">
+			<li n:foreach="$categories as $category" n:class="account, $category->parent_id ? category-child">
+				<div class="recipe-summary">
+					{include '../@thumbnail.latte', path: $category->image_path}
+					<div class="account-details">
+						<h2><a n:href="edit, id: $category->id" data-admin-modal>{$category->name}</a></h2>
+						<a n:href=":Frontend:Catalog:category, slug: $category->slug">/kategorie/{$category->slug}</a>
+					</div>
+				</div>
+				<div class="account-actions">
+					<a n:href="edit, id: $category->id" class="btn icon-button" data-admin-modal title="Upravit" aria-label="Upravit kategorii {$category->name}">
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#edit"></use>
+						</svg>
+					</a>
+					<a n:href="delete, id: $category->id" class="btn icon-button admin-delete" data-admin-modal title="Smazat" aria-label="Smazat kategorii {$category->name}">
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#trash"></use>
+						</svg>
+					</a>
+				</div>
+			</li>
+		</ul>
+	</details>
+	<p n:if="!$groups" class="empty">Zatím tu nejsou žádné kategorie.</p>
+{/block}

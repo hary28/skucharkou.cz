@@ -1,0 +1,11 @@
+{block title}{$heading}{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na kategorie</a>
+{/block}
+
+{block content}
+	<section class="card form-panel">
+		<img n:if="!empty($photoPath)" class="recipe-preview" src="{$basePath}/{$photoPath|imageGenerator:true, 300, 200}" alt="Aktuální fotografie kategorie">
+		{control categoryForm}
+	</section>

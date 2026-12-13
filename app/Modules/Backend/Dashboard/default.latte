@@ -1,0 +1,86 @@
+{block title}Přehled{/block}
+
+{block pageActions}
+	<a n:if="$user->isAllowed('recipeManagement')" n:href=":Backend:Recipes:create" class="btn btn-primary btn-add">Přidat recept</a>
+{/block}
+
+{block content}
+	<div class="dashboard-cards">
+		{ifset $reviews}
+			<a n:href=":Backend:Recipes:default" class="card dashboard-card">
+				<span class="metric-icon">{include '../@icon.latte', icon: 'book'}</span>
+				<span>Recepty</span>
+				<strong>{$reviews['total']|number:0, ',', ' '}</strong>
+			</a>
+			<a n:href=":Backend:Ingredients:default" class="card dashboard-card">
+				<span class="metric-icon metric-gold">{include '../@icon.latte', icon: 'leaf'}</span>
+				<span>Suroviny</span>
+				<strong>{$ingredientCount|number:0, ',', ' '}</strong>
+			</a>
+			<a n:href=":Backend:Articles:default" class="card dashboard-card">
+				<span class="metric-icon metric-blue">{include '../@icon.latte', icon: 'article'}</span>
+				<span>Články</span>
+				<strong>{$articleCount|number:0, ',', ' '}</strong>
+			</a>
+		{/ifset}
+		{ifset $userCount}
+			<a n:href=":Backend:Users:default" class="card dashboard-card">
+				<span class="metric-icon metric-rose">{include '../@icon.latte', icon: 'users'}</span>
+				<span>Uživatelé</span>
+				<strong>{$userCount|number:0, ',', ' '}</strong>
+			</a>
+		{/ifset}
+	</div>
+	{ifset $latestRecipes}
+		<div class="dashboard-content">
+			<section class="card dashboard-recent">
+				<div class="panel-heading">
+					<h2>Nejnovější recepty</h2>
+					<a n:href=":Backend:Recipes:default">Všechny recepty {include '../@icon.latte', icon: 'next'}</a>
+				</div>
+				<ul class="accounts" role="list">
+					<li n:foreach="$latestRecipes as $recipe">
+						<a n:href=":Backend:Recipes:edit, id: $recipe->id" class="dashboard-recipe">
+							<div class="recipe-summary">
+								{include '../@thumbnail.latte', path: $recipe->image_path}
+								<div class="account-details">
+									<strong>{$recipe->title}</strong>
+									<p class="recipe-list-meta">
+										<time datetime="PT{$recipe->preparation_minutes}M">{include '../@icon.latte', icon: 'clock'} {$recipe->preparation_minutes} min</time>
+										<span>{include '../@icon.latte', icon: 'eye'} {$recipe->view_count|number:0, ',', ' '} zobrazení</span>
+									</p>
+								</div>
+							</div>
+							<span n:class="badge, status, $recipe->is_published ? active">{$recipe->is_published ? 'Publikováno' : 'Koncept'}</span>
+							{include '../@icon.latte', icon: 'next'}
+						</a>
+					</li>
+				</ul>
+				<p n:if="!$latestRecipes" class="empty">Zatím tu nejsou žádné recepty.</p>
+			</section>
+			<div class="dashboard-tools">
+				<section class="card">
+					<div class="panel-heading"><h2>Ke schválení</h2></div>
+					<a n:href=":Backend:Revisions:default, status: 'review'">
+						{include '../@icon.latte', icon: 'checklist'}Revize receptů
+						<strong>{$reviews['revisions']}</strong>
+					</a>
+					<a n:href=":Backend:Recipes:default, filter: 'imports'">
+						{include '../@icon.latte', icon: 'import'}Importované recepty
+						<strong>{$reviews['imports']}</strong>
+					</a>
+					<a n:href=":Backend:Ingredients:default, status: 'review'">
+						{include '../@icon.latte', icon: 'leaf'}Suroviny
+						<strong>{$pendingIngredients}</strong>
+					</a>
+				</section>
+				<section class="card">
+					<div class="panel-heading"><h2>Rychlé akce</h2></div>
+					<a n:href=":Backend:Ingredients:create" data-admin-modal>{include '../@icon.latte', icon: 'plus'}Přidat surovinu</a>
+					<a n:href=":Backend:Articles:create">{include '../@icon.latte', icon: 'plus'}Přidat článek</a>
+					<a n:if="$user->isAllowed('catalogManagement')" n:href=":Backend:Categories:create" data-admin-modal>{include '../@icon.latte', icon: 'plus'}Přidat kategorii</a>
+				</section>
+			</div>
+		</div>
+		<p class="dashboard-total">Publikované recepty <strong>{$publishedCount|number:0, ',', ' '} z {$reviews['total']|number:0, ',', ' '}</strong></p>
+	{/ifset}

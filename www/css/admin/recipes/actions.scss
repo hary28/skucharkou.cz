@@ -1,0 +1,21 @@
+.recipe-editor-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 2;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.3rem 0.6rem;
+	padding: 0.5rem 0.75rem max(0.5rem, env(safe-area-inset-bottom));
+	border: 1px solid var(--line);
+	border-radius: 0.75rem;
+	background: var(--surface);
+	box-shadow: 0 -4px 14px #0001;
+
+	> div {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+}

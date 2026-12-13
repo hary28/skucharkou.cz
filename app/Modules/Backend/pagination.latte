@@ -1,0 +1,27 @@
+<nav n:if="$paginator->pageCount > 1" class="search-pagination" aria-label="Stránkování" data-page="{$paginator->page}">
+	<div class="pagination-more">
+		<button n:if="!$paginator->last" type="button" class="btn btn-primary" data-load-more hidden>Načíst další</button>
+		<span role="status"></span>
+	</div>
+	<a
+		n:if="!$paginator->first"
+		n:href="this, page: $paginator->page - 1"
+		class="btn btn-outline-secondary"
+	>Předchozí</a>
+	{foreach $pageNumbers as $number}
+		{if $number === null}
+			<span class="page-gap" aria-hidden="true"><svg class="admin-icon" aria-hidden="true"><use href="{$basePath}/assets/admin-icons.svg#dots"></use></svg></span>
+		{elseif $number === $paginator->page}
+			<span class="btn btn-primary" aria-current="page" aria-label="Strana {$number}">{$number}</span>
+		{else}
+			<a n:href="this, page: $number" class="btn btn-outline-secondary" aria-label="Strana {$number}">{$number}</a>
+		{/if}
+	{/foreach}
+	<a
+		n:if="!$paginator->last"
+		rel="next"
+		n:href="this, page: $paginator->page + 1"
+		class="btn btn-outline-secondary"
+	>Další</a>
+	<span class="pagination-total">Celkem záznamů <strong>{$paginator->itemCount|number:0, ',', ' '}</strong></span>
+</nav>

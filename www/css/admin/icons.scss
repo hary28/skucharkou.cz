@@ -1,0 +1,38 @@
+.admin-icon {
+	width: 1.125rem;
+	height: 1.125rem;
+	flex: none;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.75;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.btn.icon-button {
+	width: var(--admin-control-height);
+	min-width: var(--admin-control-height);
+	padding: 0;
+	--bs-btn-color: var(--muted);
+	--bs-btn-hover-color: var(--accent);
+	--bs-btn-hover-bg: var(--active);
+	--bs-btn-active-color: var(--bs-btn-color);
+	--bs-btn-active-bg: var(--active);
+}
+[data-admin-account][aria-expanded='true'] {
+	background: var(--active);
+}
+:root:not([data-admin-theme='dark']) .theme-sun,
+:root[data-admin-theme='dark'] .theme-moon {
+	display: none;
+}
+
+.account .btn.icon-button:not([data-sort-move]) {
+	--bs-btn-bg: var(--surface);
+	--bs-btn-border-color: var(--line);
+	--bs-btn-hover-border-color: var(--control-border);
+}
+.btn.admin-account-button { padding: 0.2rem 0.4rem; }
+.admin-sidebar a:focus-visible, .admin-brand:focus-visible {
+	outline: 2px solid #ffe29a;
+	outline-offset: -2px;
+}

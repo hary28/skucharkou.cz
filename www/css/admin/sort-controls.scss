@@ -1,0 +1,38 @@
+.recipe-item-actions {
+	display: flex;
+	flex: none;
+	align-items: center;
+}
+.recipe-item-actions .icon-button,
+.admin-sort-grip {
+	width: 29px;
+	min-width: 29px;
+	height: 30px;
+	min-height: 30px;
+}
+.recipe-item-actions .admin-icon {
+	width: 16px;
+	height: 16px;
+}
+.recipe-item-actions button {
+	scroll-margin-block: 5rem 8rem;
+}
+.recipe-item-actions [aria-disabled='true'] {
+	opacity: 0.4;
+	cursor: default;
+}
+.recipe-item-actions [aria-disabled='true']:hover {
+	background: transparent;
+}
+.admin-sort-grip {
+	display: grid;
+	place-items: center;
+	color: var(--muted);
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+}
+[data-sort-busy] :is([data-sort-grip], [data-sort-move]) {
+	cursor: wait;
+	opacity: 0.5;
+}

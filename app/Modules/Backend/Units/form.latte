@@ -1,0 +1,11 @@
+{block title}{$heading}{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na jednotky</a>
+{/block}
+
+{block content}
+	<section class="card form-panel">
+		<p n:if="$code !== null">Kód jednotky <strong>{$code}</strong></p>
+		{control unitForm}
+	</section>

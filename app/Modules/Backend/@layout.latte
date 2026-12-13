@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="cs">
+	<head>
+		<meta charset="utf-8">
+		<meta name="robots" content="noindex, nofollow">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>{include title|stripHtml|trim} | Administrace skucharkou.cz</title>
+		<link rel="icon" href="{$basePath}/favicon.svg" type="image/svg+xml">
+		{control assets, 'admin'}
+		{ifset head}{include head}{/ifset}
+	</head>
+	<body>
+		{var $admin = $user->isAllowed('administration')}
+		<a class="skip-link" href="#admin-main">Přejít na obsah</a>
+		<div n:class="admin-layout, !$admin ? 'admin-guest'">
+			<header class="admin-topbar">
+				<a n:href="($admin ? ':Backend:Dashboard:default' : ':Frontend:Home:default')" class="admin-brand">
+					<img src="{$basePath}/favicon.svg" width="36" height="36" alt="">
+					<span>
+						<strong>S kuchařkou</strong>
+						<small>Administrace</small>
+					</span>
+				</a>
+				<div class="admin-topbar-actions">
+					<a
+						n:if="$admin"
+						n:href=":Backend:Search:default"
+						class="admin-search-launch"
+						aria-label="Hledat v administraci"
+						data-admin-search-open
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#search"></use>
+						</svg>
+						<span>Hledat v administraci…</span>
+						<kbd>Ctrl K</kbd>
+					</a>
+					<button type="button" class="btn icon-button" data-theme-toggle aria-label="Tmavý režim" hidden>
+						<svg class="admin-icon theme-moon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#moon"></use>
+						</svg>
+						<svg class="admin-icon theme-sun" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#sun"></use>
+						</svg>
+					</button>
+					<button
+						n:if="$admin"
+						type="button"
+						class="btn icon-button admin-menu-toggle"
+						data-admin-menu-toggle
+						aria-controls="admin-sidebar"
+						aria-expanded="false"
+						aria-label="Navigace"
+						title="Navigace"
+						hidden
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#menu"></use>
+						</svg>
+					</button>
+					<div n:if="$admin" class="dropdown">
+						<button
+							type="button"
+							class="btn admin-account-button"
+							data-admin-account
+							data-bs-toggle="dropdown"
+							aria-expanded="false"
+							aria-label="Nabídka účtu"
+							title="Nabídka účtu"
+						>
+							<span class="admin-avatar">{include '@icon.latte', icon: 'user'}</span>
+							<span class="admin-account-label">Můj účet</span>
+							{include '@icon.latte', icon: 'down'}
+						</button>
+						<div class="dropdown-menu dropdown-menu-end account-menu">
+							<a
+								n:if="$user->isAllowed('userManagement')"
+								n:href=":Backend:Users:edit, id: $user->getId()"
+								class="dropdown-item"
+								data-admin-modal
+							>Můj účet</a>
+							<a n:href=":Frontend:Home:default" class="dropdown-item">Zobrazit veřejný web</a>
+							<div class="dropdown-divider"></div>
+							<form n:name="logoutForm">
+								<button n:name="logout" class="dropdown-item account-logout">
+									Odhlásit se
+									<svg class="admin-icon" aria-hidden="true">
+										<use href="{$basePath}/assets/admin-icons.svg#logout"></use>
+									</svg>
+								</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</header>
+			<aside n:if="$admin" id="admin-sidebar" class="admin-sidebar">
+				<nav aria-label="Moduly administrace">
+					<a
+						n:href=":Backend:Dashboard:default"
+						data-command
+						data-keywords="domů dashboard"
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Dashboard:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'grid'}Přehled</a>
+					<h2 class="admin-nav-title" n:if="$user->isAllowed('recipeManagement')">Recepty</h2>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Recipes:default"
+						data-command
+						data-keywords="jídlo recepty"
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Recipes:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'book'}Seznam receptů</a>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Revisions:default"
+						data-command
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Revisions:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'checklist'}Revize receptů</a>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Imports:default"
+						data-command
+						data-keywords="import receptů fronta"
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Imports:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'import'}Import receptů</a>
+					<h2 class="admin-nav-title" n:if="$user->isAllowed('recipeManagement') || $user->isAllowed('catalogManagement')">Obsah webu</h2>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Articles:default"
+						data-command
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Articles:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'article'}Články</a>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Ingredients:default"
+						data-command
+						data-keywords="potraviny kalorie"
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Ingredients:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'leaf'}Suroviny</a>
+					<a
+						n:if="$user->isAllowed('catalogManagement')"
+						n:href=":Backend:Catalogs:default"
+						data-command
+						data-keywords="jednotky míry kategorie"
+						n:attr="aria-current: ($presenter->isLinkCurrent(':Backend:Catalogs:*') || $presenter->isLinkCurrent(':Backend:Units:*') || $presenter->isLinkCurrent(':Backend:Categories:*')) ? 'page' : null"
+					>{include '@icon.latte', icon: 'catalog'}Číselníky</a>
+					<h2 class="admin-nav-title" n:if="$user->isAllowed('recipeManagement') || $user->isAllowed('userManagement') || ($adminerAvailable ?? false)">Nastavení</h2>
+					<a
+						n:if="$user->isAllowed('userManagement')"
+						n:href=":Backend:Users:default"
+						data-command
+						data-keywords="účty správa"
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Users:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'users'}Uživatelé</a>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Connect:default"
+						data-command
+						n:attr="aria-current: $presenter->isLinkCurrent(':Backend:Connect:*') ? 'page' : null"
+					>{include '@icon.latte', icon: 'chat'}ChatGPT</a>
+					<a
+						n:if="$adminerAvailable ?? false"
+						n:href=":Adminer:Database:default"
+						target="_blank"
+						rel="noopener noreferrer"
+					>{include '@icon.latte', icon: 'database'}Adminer</a>
+				</nav>
+				<a class="admin-website" n:href=":Frontend:Home:default" target="_blank" rel="noopener noreferrer">
+					{include '@icon.latte', icon: 'external'}Zobrazit web
+				</a>
+			</aside>
+			<main id="admin-main" class="admin-main" tabindex="-1">
+				<header n:if="$admin" class="admin-page-header">
+					{ifset pageBreadcrumb}
+						<nav class="admin-page-breadcrumb" aria-label="Nadřazená stránka">
+							<svg class="admin-icon" aria-hidden="true">
+								<use href="{$basePath}/assets/admin-icons.svg#back"></use>
+							</svg>
+							{include pageBreadcrumb}
+						</nav>
+					{/ifset}
+					<div class="admin-page-heading">
+						<h1>{include title}</h1>
+						{ifset pageActions}{include pageActions}{/ifset}
+					</div>
+				</header>
+				{foreach $flashes as $flash}
+					<div n:if="$flash->type !== 'recipe-saved'" class="alert alert-success" role="status">{$flash->message}</div>
+				{/foreach}
+				{include content}
+			</main>
+		</div>
+		{if $admin}
+			<div
+				class="modal command-dialog"
+				data-admin-search
+				data-results-url="{link :Backend:Search:results}"
+				aria-labelledby="admin-search-title"
+				aria-hidden="true"
+				tabindex="-1"
+			>
+				<div class="modal-dialog modal-dialog-scrollable">
+					<div class="modal-content">
+						<header class="modal-header">
+							<h2 class="modal-title" id="admin-search-title">Rychlé vyhledávání</h2>
+							<button
+								type="button"
+								class="btn-close"
+								data-bs-dismiss="modal"
+								aria-label="Zavřít vyhledávání"
+								title="Zavřít vyhledávání"
+							></button>
+						</header>
+						<div class="modal-body command-body">
+							<form class="command-form" method="get" action="{link :Backend:Search:default}">
+								<input class="form-control" type="search" name="q" maxlength="120" placeholder="Recept, surovina, uživatel nebo akce…" aria-label="Hledaný výraz"
+									role="combobox" aria-autocomplete="list" aria-controls="admin-command-results" aria-expanded="false" autocomplete="off">
+								<button class="btn btn-primary">Zobrazit výsledky</button>
+							</form>
+							<div id="admin-command-results" class="command-results" role="listbox" aria-label="Výsledky"></div>
+							<p class="command-message" data-search-status role="status"></p>
+						</div>
+						<div class="modal-footer command-footer">
+							<span><kbd><svg class="admin-icon" role="img" aria-label="Nahoru"><use href="{$basePath}/assets/admin-icons.svg#up"></use></svg></kbd> <kbd><svg class="admin-icon" role="img" aria-label="Dolů"><use href="{$basePath}/assets/admin-icons.svg#down"></use></svg></kbd> výběr</span>
+							<span><kbd>Enter</kbd> otevřít</span>
+							<span><kbd>Esc</kbd> zavřít</span>
+						</div>
+					</div>
+				</div>
+				<template data-command-actions>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Recipes:create"
+						data-command
+						data-keywords="nový recept vytvořit"
+					>Přidat recept</a>
+					<a
+						n:if="$user->isAllowed('recipeManagement')"
+						n:href=":Backend:Ingredients:create"
+						data-command
+						data-admin-modal
+						data-keywords="nová surovina vytvořit"
+					>Přidat surovinu</a>
+					<a
+						n:if="$user->isAllowed('userManagement')"
+						n:href=":Backend:Users:create"
+						data-command
+						data-admin-modal
+						data-keywords="nový uživatel vytvořit účet"
+					>Přidat uživatele</a>
+					<a
+						n:if="$user->isAllowed('catalogManagement')"
+						n:href=":Backend:Units:create"
+						data-command
+						data-admin-modal
+						data-keywords="nová jednotka číselník"
+					>Přidat jednotku</a>
+				</template>
+			</div>
+			<div
+				class="modal editor-dialog"
+				data-admin-editor
+				aria-labelledby="admin-editor-title"
+				aria-hidden="true"
+				tabindex="-1"
+			>
+				<div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+					<div class="modal-content">
+						<header class="modal-header">
+							<h2 class="modal-title" id="admin-editor-title">Úprava záznamu</h2>
+							<button
+								type="button"
+								class="btn-close"
+								data-admin-editor-close
+								data-bs-dismiss="modal"
+								aria-label="Zavřít formulář"
+								title="Zavřít formulář"
+							></button>
+						</header>
+						<div class="editor-discard" data-admin-editor-confirm hidden>
+							<p role="status">Máte neuložené změny.</p>
+							<div>
+								<button type="button" class="btn btn-outline-secondary" data-admin-editor-keep>Pokračovat v úpravách</button>
+								<button type="button" class="btn btn-danger" data-admin-editor-discard>Zahodit změny</button>
+							</div>
+						</div>
+						<div class="modal-body editor-body" tabindex="-1">
+							<p data-admin-editor-status role="status" hidden></p>
+							<a class="btn btn-outline-secondary" data-admin-editor-fallback hidden>Otevřít formulář na stránce</a>
+							<div data-admin-editor-form></div>
+						</div>
+						<div class="modal-footer" data-admin-editor-footer hidden>
+							<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Zrušit</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		{/if}
+	</body>
+</html>

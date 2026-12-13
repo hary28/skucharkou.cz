@@ -1,0 +1,213 @@
+.recipe-summary {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	min-width: 0;
+}
+.recipe-list-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.15rem 0.65rem;
+
+	time, span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		max-width: 100%;
+	}
+	.admin-icon {
+		width: 0.9rem;
+		height: 0.9rem;
+	}
+}
+.recipe-list-aside {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.8rem;
+}
+.recipe-list-stats {
+	display: flex;
+	gap: 0.6rem;
+}
+.recipe-list-stat {
+	display: flex;
+	align-items: center;
+	gap: 0.15rem;
+	min-width: 2rem;
+	color: var(--muted);
+	font-size: 0.78rem;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	max-width: 100%;
+}
+@media (max-width: 40rem) {
+	.recipe-list .recipe-summary { grid-column: 1 / -1; }
+	.recipe-list-aside {
+		grid-column: 1;
+	}
+	.recipe-list > .account > .account-actions {
+		grid-row: 2;
+	}
+}
+.recipe-summary img {
+	width: clamp(3rem, 4vw, 3.75rem);
+	height: auto;
+	aspect-ratio: 9 / 7;
+}
+.recipe-summary img,
+.recipe-preview {
+	object-fit: cover;
+	border-radius: 0.65rem;
+}
+.recipe-preview {
+	max-width: 100%;
+	width: 14rem;
+	aspect-ratio: 4 / 3;
+	margin-bottom: 0.75rem;
+}
+.form-panel > .recipe-preview { width: 11rem; }
+.revision-change, .revision-decision {
+	border-top: 1px solid var(--line);
+	padding: 0.9rem 0;
+}
+.revision-label {
+	font-size: 1rem;
+	margin: 0 0 0.75rem;
+}
+.revision-columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: 0.75rem;
+}
+.revision-value {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding: 0.75rem;
+	border: 1px solid var(--line);
+	border-radius: 0.9rem;
+	line-height: 1.55;
+
+	&:last-child {
+		background: var(--active);
+	}
+	img {
+		max-width: 100%;
+		height: auto;
+	}
+}
+.revision-heading {
+	display: block;
+	margin-bottom: 0.5rem;
+	color: var(--muted);
+}
+.revision-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.recipe-gallery {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+	gap: 0.75rem;
+	margin-bottom: 1.25rem;
+
+	figure {
+		margin: 0;
+	}
+	.recipe-preview {
+		display: block;
+		width: 100%;
+		margin-bottom: 0.35rem;
+	}
+	figcaption {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+}
+.procedure-form-section {
+	padding: 0.35rem 0 0.75rem;
+	border-bottom: 1px solid var(--line);
+	margin: 0 0 0.75rem;
+}
+.procedure-form-heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.65rem;
+
+	label {
+		flex: 1 1 12rem;
+	}
+	input {
+		display: block;
+		margin-top: 0.35rem;
+	}
+}
+.procedure-form-section ol {
+	padding-inline-start: 1.5rem;
+}
+.procedure-form-section li {
+	position: relative;
+	padding-inline-start: 0.25rem;
+	margin-block: 0.65rem;
+}
+.procedure-form-section .step-actions {
+	position: absolute;
+	top: 5px;
+	right: 5px;
+}
+.procedure-form-section .recipe-toolbar.ql-toolbar.ql-snow {
+	padding-inline-end: 126px;
+}
+.procedure-form-section .recipe-toolbar + .ql-container .ql-editor {
+	min-height: 4.5rem;
+}
+.ingredient-row {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+	align-items: end;
+	gap: 0.5rem;
+	margin: 0.55rem 0;
+
+	label {
+		min-width: 0;
+	}
+}
+.ingredient-row label :is(input, select) {
+	display: block;
+	margin-top: 0.25rem;
+}
+@media (max-width: 40rem) {
+	.ingredient-row {
+		grid-template-columns: 1fr 1fr;
+
+		label:first-child {
+			grid-column: 1 / -1;
+		}
+	}
+}
+
+.recipe-categories, .home-tags {
+	border: 0;
+	padding: 0;
+	margin: 0;
+
+	legend {
+		font-size: 0.875rem;
+		font-weight: 650;
+		margin-bottom: 0.4rem;
+		padding: 0;
+	}
+	small { color: var(--muted); }
+	details > div, > div:not(.category-picker) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+	}
+	br { display: none; }
+	label:has(input[type='checkbox']) { font-weight: 450; }
+	label:has(input:checked) { color: var(--accent); font-weight: 650; }
+}
+.recipe-categories .category-root { padding-top: 0.25rem; }

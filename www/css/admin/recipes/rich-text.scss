@@ -1,0 +1,127 @@
+.recipe-form {
+	max-width: 46rem;
+
+	textarea {
+		resize: vertical;
+	}
+}
+.rich-editor {
+	min-width: 0;
+}
+.recipe-toolbar.ql-toolbar.ql-snow {
+	--editor-button-size: 30px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+	border: 1px solid var(--control-border);
+	border-radius: 0.65rem 0.65rem 0 0;
+	background: var(--soft);
+	font-family: inherit;
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-formats {
+	display: inline-flex;
+	align-items: center;
+	gap: 1px;
+	margin: 0;
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-formats::after {
+	display: none;
+}
+.recipe-toolbar.ql-toolbar.ql-snow button {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: var(--editor-button-size);
+	height: var(--editor-button-size);
+	min-height: var(--editor-button-size);
+	padding: 0;
+	border: 0;
+	border-radius: 0.35rem;
+	background: transparent;
+	color: var(--muted);
+}
+.recipe-toolbar.ql-toolbar.ql-snow button svg {
+	width: 16px;
+	height: 16px;
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-picker.ql-header {
+	width: 72px;
+	height: var(--editor-button-size);
+	color: var(--ink);
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-picker-label {
+	display: flex;
+	align-items: center;
+	padding: 0 15px 0 6px;
+	border: 0;
+	border-radius: 0.35rem;
+	font-size: 0.75rem;
+	font-weight: 650;
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-picker-label svg {
+	width: 13px;
+	right: 2px;
+	margin-top: -6px;
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-picker-options {
+	z-index: 4;
+	padding: 0.25rem;
+	border: 1px solid var(--control-border);
+	border-radius: 0.45rem;
+	background: var(--surface);
+	color: var(--ink);
+}
+.recipe-toolbar.ql-toolbar.ql-snow .ql-picker-item {
+	padding: 0.3rem 0.45rem;
+	border-radius: 0.3rem;
+}
+.recipe-toolbar.ql-toolbar.ql-snow
+	:is(
+		button:hover,
+		button.ql-active,
+		.ql-picker-label:hover,
+		.ql-expanded .ql-picker-label,
+		.ql-picker-item:hover,
+		.ql-picker-item.ql-selected
+	) {
+	background: var(--active);
+	color: var(--accent);
+	filter: none;
+}
+.recipe-toolbar.ql-toolbar.ql-snow :is(button, .ql-picker) .ql-stroke {
+	stroke: currentColor;
+}
+.recipe-toolbar.ql-toolbar.ql-snow :is(button, .ql-picker) .ql-fill {
+	fill: currentColor;
+}
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.rich-editor .ql-snow .ql-picker.ql-header .ql-picker-item::before {
+	content: 'Odstavec';
+}
+.rich-editor .ql-snow .ql-picker.ql-header [data-value='2']::before {
+	content: 'Nadpis 2';
+}
+.rich-editor .ql-snow .ql-picker.ql-header [data-value='3']::before {
+	content: 'Nadpis 3';
+}
+.recipe-toolbar + .ql-container.ql-snow {
+	height: auto;
+	min-width: 0;
+	border: 1px solid var(--control-border);
+	border-top: 0;
+	border-radius: 0 0 0.65rem 0.65rem;
+	background: var(--surface);
+	font: inherit;
+}
+.recipe-toolbar + .ql-container .ql-editor {
+	height: auto;
+	min-height: 6rem;
+	padding: 0.5rem 0.65rem;
+	overflow-wrap: anywhere;
+	border-radius: inherit;
+}
+.recipe-toolbar + .ql-container .ql-editor:focus-visible {
+	outline-offset: -2px;
+}

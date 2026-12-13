@@ -1,0 +1,40 @@
+.account-menu {
+	--bs-dropdown-min-width: 11rem;
+	--bs-dropdown-padding-x: 0.25rem;
+	--bs-dropdown-padding-y: 0.25rem;
+	--bs-dropdown-font-size: 0.8125rem;
+	--bs-dropdown-color: var(--ink);
+	--bs-dropdown-bg: var(--surface);
+	--bs-dropdown-border-color: var(--line);
+	--bs-dropdown-border-radius: 0.75rem;
+	--bs-dropdown-divider-bg: var(--line);
+	--bs-dropdown-divider-margin-y: 0.18rem;
+	--bs-dropdown-link-color: var(--ink);
+	--bs-dropdown-link-hover-color: var(--ink);
+	--bs-dropdown-link-hover-bg: var(--active);
+	--bs-dropdown-link-active-color: var(--ink);
+	--bs-dropdown-link-active-bg: var(--active);
+	--bs-dropdown-item-padding-x: 0.55rem;
+	--bs-dropdown-item-padding-y: 0.28rem;
+	box-shadow: 0 10px 24px #0002;
+
+	.dropdown-item {
+		display: flex;
+		min-height: var(--admin-control-height);
+		align-items: center;
+		border-radius: 0.45rem;
+		font-family: inherit;
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.account-logout {
+		--bs-dropdown-link-color: var(--danger);
+		--bs-dropdown-link-hover-color: var(--danger);
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+}
+.account-logout .admin-icon {
+	width: 0.9rem;
+	height: 0.9rem;
+}

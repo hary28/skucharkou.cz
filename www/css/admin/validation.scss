@@ -1,0 +1,30 @@
+.admin-validation-summary {
+	padding-inline-start: 1.85rem;
+
+	&[data-admin-client-summary] {
+		padding-inline-start: 1rem;
+	}
+	ul {
+		margin: 0.25rem 0 0;
+		padding-inline-start: 1.2rem;
+	}
+}
+.recipe-editor-form .admin-validation-summary {
+	--bs-alert-margin-bottom: 0;
+}
+.admin-field-error {
+	display: block;
+	margin-top: 0.2rem;
+	color: var(--danger);
+	font-size: 0.82rem;
+}
+.form-control.is-invalid,
+.form-select.is-invalid,
+.recipe-field:has(.ql-editor[aria-invalid='true']) :is(.ql-toolbar, .ql-container),
+.recipe-photo-drop:has(.is-invalid) {
+	border-color: var(--danger);
+}
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+	box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--danger), transparent 82%);
+}

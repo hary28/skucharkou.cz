@@ -1,0 +1,11 @@
+{block title}Smazat recept?{/block}
+
+{block pageBreadcrumb}
+	<a n:href="edit, id: $recipe->id">Zpět na úpravu receptu</a>
+{/block}
+
+{block content}
+	<section class="card form-panel recipe-form">
+		<p>Recept <strong>{$recipe->title}</strong> bude trvale odstraněn.</p>
+		{control deleteForm}
+	</section>

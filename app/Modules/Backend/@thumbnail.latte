@@ -1,0 +1,5 @@
+{if $path}
+	<img src="{$basePath}/{$path|imageGenerator:true, 144, 112}" alt="" loading="lazy" width="72" height="56">
+{else}
+	<img src="{$basePath}/assets/photo-placeholder.svg" alt="" loading="lazy" width="72" height="56">
+{/if}

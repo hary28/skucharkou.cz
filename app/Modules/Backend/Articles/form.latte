@@ -1,0 +1,12 @@
+{block title}{$heading}{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na články</a>
+{/block}
+
+{block content}
+	<section n:class="card, form-panel, $presenter->getAction() !== 'delete' ? article-form">
+		<p n:if="$presenter->getAction() === 'delete'">Článek bude trvale odstraněn. Propojený recept zůstane zachovaný.</p>
+		{control articleForm}
+	</section>
+{/block}

@@ -1,0 +1,12 @@
+{block title}Smazat surovinu?{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na suroviny</a>
+{/block}
+
+{block content}
+	<section class="card form-panel admin-delete-panel">
+		<p>Surovina <strong>{$ingredient->name}</strong> bude trvale odstraněna z katalogu.</p>
+		<p n:if="$usedInRecipes">V receptech zůstane její název a množství. Její nutriční hodnoty se už nebudou započítávat.</p>
+		{control deleteForm}
+	</section>

@@ -1,0 +1,91 @@
+{block title}Recepty{/block}
+
+{block pageActions}
+	<a n:href="create" class="btn btn-primary btn-add">Přidat recept</a>
+{/block}
+
+{block content}
+	<nav class="list-filters recipe-filters" aria-label="Filtrovat recepty">
+		<a
+			n:foreach="$filters as $key => $label"
+			n:href="default, filter: $key, page: 1"
+			n:attr="aria-current: $filter === $key ? 'page' : null"
+		>
+			<span>{$label}</span>
+			<strong>{$counts[$key]|number:0, ',', ' '}</strong>
+		</a>
+	</nav>
+	<section class="card recipe-list-panel">
+		{include '../@list-search.latte', parameter: 'filter', value: $filter, prompt: 'Hledat recept podle názvu'}
+		<ul n:if="$recipes" class="accounts recipe-list" role="list">
+			<li n:foreach="$recipes as $recipe" class="account">
+				<div class="recipe-summary">
+					{include '../@thumbnail.latte', path: $recipe->image_path}
+					<div class="account-details">
+						<h2><a n:href="edit, id: $recipe->id">{$recipe->title}</a></h2>
+						<a n:if="$recipe->revision_id" n:href=":Backend:Revisions:detail, id: $recipe->revision_id" class="badge status">Revize ke schválení</a>
+						<a n:if="$recipe->import_recipe_id" n:href="edit, id: $recipe->id" class="badge status">Import ke schválení</a>
+						<p class="recipe-list-meta">
+							<time datetime="PT{$recipe->preparation_minutes}M">
+								<svg class="admin-icon" aria-hidden="true">
+									<use href="{$basePath}/assets/admin-icons.svg#clock"></use>
+								</svg>
+								{$recipe->preparation_minutes} min
+							</time>
+							{var $difficulty = $difficultyLabels[$recipe->difficulty ?? ''] ?? null}
+							<span n:if="$difficulty !== null">Náročnost: {$difficulty}</span>
+						</p>
+					</div>
+				</div>
+				<div class="recipe-list-aside">
+					<div class="recipe-list-stats">
+						{var $views = number_format($recipe->view_count, 0, ',', ' ')}
+						{var $favorites = number_format($recipe->favorite_count, 0, ',', ' ')}
+						<span class="recipe-list-stat" role="img" aria-label="Zobrazení: {$views}" title="Zobrazení">
+							<svg class="admin-icon" aria-hidden="true">
+								<use href="{$basePath}/assets/admin-icons.svg#eye"></use>
+							</svg>
+							{$views}
+						</span>
+						<span
+							class="recipe-list-stat"
+							role="img"
+							aria-label="Přidání do oblíbených: {$favorites}"
+							title="Přidání do oblíbených"
+						>
+							<svg class="admin-icon" aria-hidden="true">
+								<use href="{$basePath}/assets/admin-icons.svg#heart"></use>
+							</svg>
+							{$favorites}
+						</span>
+					</div>
+					<span n:class="badge, status, $recipe->is_published ? active">{$recipe->is_published ? 'Publikováno' : 'Koncept'}</span>
+				</div>
+				<div class="account-actions">
+					<a
+						n:href=":Frontend:Recipe:detail, slug: $recipe->slug"
+						class="btn icon-button"
+						aria-label="Zobrazit náhled receptu {$recipe->title}"
+						title="Zobrazit náhled"
+						target="_blank" rel="noopener noreferrer"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#eye"></use>
+						</svg>
+					</a>
+					<a
+						n:href="edit, id: $recipe->id"
+						class="btn icon-button"
+						aria-label="Upravit recept {$recipe->title}"
+						title="Upravit"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#edit"></use>
+						</svg>
+					</a>
+				</div>
+			</li>
+		</ul>
+		<p n:if="!$recipes" class="empty">Žádné recepty k zobrazení.</p>
+		{include '../pagination.latte', paginator: $paginator}
+	</section>

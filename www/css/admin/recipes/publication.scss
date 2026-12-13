@@ -1,0 +1,14 @@
+.recipe-editor-actions .recipe-publication-actions {
+	align-items: center;
+	flex-wrap: nowrap;
+	gap: 0.25rem;
+}
+.recipe-editor-actions [type='submit'].btn {
+	width: auto;
+}
+body:has(#tracy-debug-bar) .recipe-editor-actions {
+	bottom: 1.65rem;
+}
+.recipe-editor-form :is(input, select, textarea, .ql-editor) {
+	scroll-margin-block: 9rem 8rem;
+}

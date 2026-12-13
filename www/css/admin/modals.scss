@@ -1,0 +1,40 @@
+.modal {
+	--bs-modal-color: var(--ink);
+	--bs-modal-bg: var(--surface);
+	--bs-modal-padding: 0.9rem;
+	--bs-modal-header-padding: 0.65rem 0.9rem;
+	--bs-modal-border-color: var(--line);
+	--bs-modal-border-radius: 1rem;
+	--bs-modal-inner-border-radius: calc(1rem - var(--bs-border-width));
+	--bs-modal-header-border-color: var(--line);
+	--bs-modal-footer-border-color: var(--line);
+}
+.modal-backdrop {
+	--bs-backdrop-bg: #101c17;
+	--bs-backdrop-opacity: 0.66;
+}
+.modal .modal-title {
+	min-width: 0;
+	margin: 0;
+	font-size: 1rem;
+	overflow-wrap: anywhere;
+}
+.modal-header .btn-close {
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	width: var(--admin-control-height);
+	height: var(--admin-control-height);
+	padding: 0;
+	margin: 0 -0.25rem 0 auto;
+	background-size: 0.85rem;
+}
+.modal:focus-visible {
+	outline: none;
+}
+.modal-header .btn-close:focus {
+	box-shadow: none;
+}
+.modal-header .btn-close:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}

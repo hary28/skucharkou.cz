@@ -1,0 +1,61 @@
+{block title}Jednotky{/block}
+
+{block pageBreadcrumb}
+	<a n:href=":Backend:Catalogs:default">Zpět na číselníky</a>
+{/block}
+
+{block pageActions}
+	<a n:href="create" class="btn btn-primary btn-add" data-admin-modal>Přidat jednotku</a>
+{/block}
+
+{block content}
+	<section class="card" data-admin-list>
+		<p class="alert alert-success admin-status-toast" data-admin-list-status role="status" hidden></p>
+		<p class="alert alert-success admin-status-toast" data-unit-order-status role="status" hidden></p>
+		<form n:name="orderForm" data-unit-order-form hidden></form>
+		<ul n:attr="hidden: !$units" class="accounts" role="list" data-admin-sort data-sort-list data-unit-order-list>
+			<li
+				n:foreach="$units as $unit"
+				class="account"
+				data-admin-list-row="unit-{$unit->code}"
+				data-sort-item
+				data-unit-code="{$unit->code}"
+			>
+				<div class="unit-summary">
+					<div class="recipe-item-actions" aria-label="Pořadí jednotky {$unit->label}" role="group">
+						{include '../@sort-controls.latte'}
+					</div>
+					<div class="account-details">
+						<h2><a n:href="edit, code: $unit->code" data-admin-modal>{$unit->label}</a></h2>
+						<p>Kód {$unit->code}<span n:if="$unit->grams_per_unit !== null"> · {rtrim(rtrim(number_format((float) $unit->grams_per_unit, 6, ',', ' '), '0'), ',')} g</span></p>
+					</div>
+				</div>
+				<span n:class="badge, status, $unit->is_active ? active">{$unit->is_active ? 'Aktivní' : 'Neaktivní'}</span>
+				<div class="account-actions">
+					<a
+						n:href="edit, code: $unit->code"
+						class="btn icon-button"
+						data-admin-modal
+						aria-label="Upravit jednotku {$unit->label}"
+						title="Upravit"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#edit"></use>
+						</svg>
+					</a>
+					<a
+						n:href="delete, code: $unit->code"
+						class="btn icon-button admin-delete"
+						data-admin-modal
+						aria-label="Smazat jednotku {$unit->label}"
+						title="Smazat"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#trash"></use>
+						</svg>
+					</a>
+				</div>
+			</li>
+		</ul>
+		<p n:attr="hidden: (bool) $units" class="empty" data-admin-list-empty>V číselníku zatím nejsou žádné jednotky.</p>
+	</section>

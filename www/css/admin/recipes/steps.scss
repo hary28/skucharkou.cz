@@ -1,0 +1,25 @@
+[data-sort-placeholder] {
+	display: grid;
+	place-items: center;
+	min-width: 0;
+	border: 2px dashed var(--control-border);
+	border-radius: 0.65rem;
+	background: var(--active);
+	color: var(--accent);
+	font-size: 0.8rem;
+	font-weight: 650;
+}
+[data-ingredient-rows] > [data-sort-placeholder] {
+	margin-block: 0.75rem;
+}
+[data-procedure-steps]:empty {
+	min-height: 2.25rem;
+}
+.btn.icon-button:is(.recipe-delete, .admin-delete) {
+	--bs-btn-color: var(--danger);
+	--bs-btn-hover-bg: var(--danger-soft);
+	--bs-btn-hover-color: var(--danger);
+}
+.recipe-confirm {
+	--bs-modal-width: 27rem;
+}

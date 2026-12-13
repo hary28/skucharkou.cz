@@ -1,0 +1,16 @@
+{block title}Smazat jednotku?{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na jednotky</a>
+{/block}
+
+{block content}
+	<section class="card form-panel admin-delete-panel">
+		{if $usedInRecipes}
+			<p>Jednotka <strong>{$unit->label}</strong> se používá v receptech, takže ji nelze smazat.</p>
+			<p>Pokud ji už nechcete nabízet, v její úpravě vypněte <strong>Nabízet u nových položek</strong>.</p>
+		{else}
+			<p>Jednotka <strong>{$unit->label}</strong> bude trvale odstraněna z číselníku.</p>
+			{control deleteForm}
+		{/if}
+	</section>

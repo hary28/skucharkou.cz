@@ -1,0 +1,33 @@
+{block title}Uživatelé{/block}
+
+{block pageActions}
+	<a n:href="create" class="btn btn-primary btn-add" data-admin-modal>Přidat uživatele</a>
+{/block}
+
+{block content}
+	<section class="card">
+		<ul n:if="$accounts" class="accounts" role="list">
+			<li n:foreach="$accounts as $account" class="account">
+				<div class="account-details">
+					<h2><a n:href="edit, id: $account->id" data-admin-modal>{$account->name}</a></h2>
+					<p>{$account->email}</p>
+				</div>
+				<div class="account-meta">
+					<span class="badge role">{$roleLabels[$account->role]}</span>
+					<span n:class="badge, status, $account->is_active ? active">{$account->is_active ? 'Aktivní' : 'Neaktivní'}</span>
+				</div>
+				<a
+					n:href="edit, id: $account->id"
+					class="btn icon-button"
+					data-admin-modal
+					aria-label="Upravit účet {$account->email}"
+					title="Upravit"
+				>
+					<svg class="admin-icon" aria-hidden="true">
+						<use href="{$basePath}/assets/admin-icons.svg#edit"></use>
+					</svg>
+				</a>
+			</li>
+		</ul>
+		<p n:if="!$accounts" class="empty">Zatím tu nejsou žádné účty.</p>
+	</section>

@@ -1,0 +1,105 @@
+.recipe-summary img {
+	flex: none;
+}
+.danger-link {
+	color: var(--danger);
+	display: inline-flex;
+	min-height: var(--admin-control-height);
+	align-items: center;
+}
+.form-panel input[type='checkbox'] {
+	width: 1.05rem;
+	height: 1.05rem;
+	flex: none;
+	margin: 0 0.5rem 0 0;
+	cursor: pointer;
+	accent-color: var(--accent);
+}
+.form-panel label:has(input[type='checkbox']) {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2rem;
+	cursor: pointer;
+}
+.form-panel .description {
+	display: block;
+	margin-top: 0.35rem;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+.form-panel .error {
+	color: var(--danger);
+}
+.alert {
+	--bs-alert-padding-y: 0.65rem;
+	--bs-alert-border-radius: 0.65rem;
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--admin-control-height);
+	gap: 0.5rem;
+	--bs-btn-font-family: inherit;
+	--bs-btn-font-size: 0.8125rem;
+	--bs-btn-padding-x: 0.8rem;
+	--bs-btn-padding-y: 0.25rem;
+	--bs-btn-border-radius: var(--bs-border-radius);
+	--bs-btn-font-weight: 600;
+	--bs-btn-focus-box-shadow: 0 0 0 0.2rem var(--active);
+}
+.btn-primary {
+	--bs-btn-color: var(--primary-ink);
+	--bs-btn-bg: var(--primary);
+	--bs-btn-border-color: var(--primary);
+	--bs-btn-hover-color: var(--primary-ink);
+	--bs-btn-hover-bg: color-mix(in srgb, var(--primary), var(--ink) 24%);
+	--bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+	--bs-btn-active-color: var(--bs-btn-hover-color);
+	--bs-btn-active-bg: var(--bs-btn-hover-bg);
+	--bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+}
+.btn-outline-secondary {
+	--bs-btn-color: var(--accent);
+	--bs-btn-bg: var(--surface);
+	--bs-btn-border-color: var(--line);
+	--bs-btn-hover-color: var(--accent);
+	--bs-btn-hover-bg: var(--active);
+	--bs-btn-hover-border-color: var(--control-border);
+	--bs-btn-active-color: var(--bs-btn-hover-color);
+	--bs-btn-active-bg: var(--bs-btn-hover-bg);
+	--bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+}
+.btn-danger {
+	--bs-btn-color: var(--surface);
+	--bs-btn-bg: var(--danger);
+	--bs-btn-border-color: var(--danger);
+	--bs-btn-hover-color: var(--surface);
+	--bs-btn-hover-bg: color-mix(in srgb, var(--danger), var(--canvas) 12%);
+	--bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+	--bs-btn-active-color: var(--bs-btn-hover-color);
+	--bs-btn-active-bg: var(--bs-btn-hover-bg);
+	--bs-btn-active-border-color: var(--bs-btn-hover-border-color);
+}
+.btn:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 3px;
+}
+.btn-add,
+.btn-save {
+	gap: 0.35rem;
+}
+.btn-add {
+	--admin-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+.btn-save {
+	--admin-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M5 4h12l3 3v13H4V4h1zm3 0v5h8V4M7 20v-7h10v7'/%3E%3C/svg%3E");
+}
+:is(.btn-add, .btn-save)::before {
+	content: '';
+	flex: none;
+	width: 0.95rem;
+	height: 0.95rem;
+	background: currentColor;
+	mask: var(--admin-action-icon) center / contain no-repeat;
+}

@@ -1,0 +1,36 @@
+{block title}{$item->title}{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default, page: $page">Zpět na import receptů</a>
+{/block}
+
+{block content}
+	<section class="card import-detail">
+		<div class="panel-heading">
+			<h2>Původní recept #{$item->legacy_id}</h2>
+			<span n:class="badge, status, $item->status === 'done' ? active, $item->status === 'failed' ? failed">{$states[$item->status]}</span>
+		</div>
+		<div n:if="$item->reason">
+			<p><strong>{$reasons[$item->reason] ?? $item->reason}</strong> · {$item->rejected_at|date:'j. n. Y H:i'}</p>
+			<p n:if="$item->note">{$item->note}</p>
+			<a n:if="$item->duplicate_of_recipe_id" n:href=":Backend:Recipes:edit, id: $item->duplicate_of_recipe_id">
+				Cílový recept #{$item->duplicate_of_recipe_id}
+			</a>
+		</div>
+		<p n:if="$item->status === 'duplicate'">Stejné suroviny i postup má další schválený recept na původním webu.</p>
+		<p>
+			Čas přípravy: {$item->preparation_time} · Porce: {$item->servings ?: 'neuvedeno'} ·
+			Původní fotografie: {$item->has_photo ? 'ano' : 'ne'}
+		</p>
+		<p>Zobrazení: {$item->views|number:0, ',', ' '} · Hodnocení: +{$item->votes_up} / −{$item->votes_down}</p>
+		<h3>Suroviny</h3>
+		<p>{$item->ingredients|breaklines}</p>
+		<h3>Postup</h3>
+		<p>{$item->procedure_text|breaklines}</p>
+		{if $item->notes}
+			<h3>Poznámka</h3>
+			<p>{$item->notes|breaklines}</p>
+		{/if}
+		<a n:if="$item->recipe_id" n:href=":Backend:Recipes:edit, id: $item->recipe_id" class="btn btn-primary">Otevřít nový recept</a>
+	</section>
+{/block}

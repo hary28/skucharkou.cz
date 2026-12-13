@@ -1,0 +1,11 @@
+{block title}Smazat kategorii?{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na kategorie</a>
+{/block}
+
+{block content}
+	<section class="card form-panel admin-delete-panel">
+		<p>Kategorie <strong>{$category->name}</strong> bude odstraněna z nabídky i ze všech receptů. Recepty zůstanou zachované.</p>
+		{control deleteForm}
+	</section>

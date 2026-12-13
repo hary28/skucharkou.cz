@@ -1,0 +1,46 @@
+.admin-form-fields {
+	display: grid;
+	gap: 0.75rem;
+}
+.admin-form-field {
+	display: grid;
+	gap: 0.25rem;
+	min-width: 0;
+
+	> :empty {
+		display: none;
+	}
+}
+.form-panel label, .admin-search-form label {
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+.form-control,
+.form-select {
+	min-height: var(--admin-input-height);
+	font-family: inherit;
+	font-size: 0.875rem;
+	padding-block: 0.3rem;
+	background-color: var(--surface);
+	min-width: 0;
+}
+.form-control:focus,
+.form-select:focus {
+	border-color: var(--accent);
+	box-shadow: 0 0 0 0.2rem var(--active);
+}
+
+.admin-form-control { min-width: 0; }
+.admin-form-control:has([type='submit']) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+}
+.form-panel textarea { resize: vertical; }
+.form-panel code { color: var(--accent); }
+.import-detail {
+	overflow-wrap: anywhere;
+	h3 { margin: 1rem 0 0; }
+	p { line-height: 1.55; margin: 0.45rem 0; max-width: 80ch; }
+	.btn { margin-top: 1rem; align-self: flex-start; }
+}

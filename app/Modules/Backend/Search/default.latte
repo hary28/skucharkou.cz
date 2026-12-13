@@ -1,0 +1,37 @@
+{block title}Vyhledávání{/block}
+
+{block content}
+	<section class="card">
+		<form class="admin-search-form" method="get" action="{link default, q: '', type: '', page: 1}">
+			<label>
+				Hledaný výraz
+				<input class="form-control" type="search" name="q" value="{$query}" maxlength="120" required>
+			</label>
+			<label>
+				Oblast
+				<select class="form-select" name="type">
+					<option value="">Vše</option>
+					<option n:foreach="$groups as $key => $label" value="{$key}" n:attr="selected: $type === $key">{$label}</option>
+				</select>
+			</label>
+			<button class="btn btn-primary">Vyhledat</button>
+		</form>
+		<p n:if="!$results" class="empty">{$query === '' ? 'Zadejte alespoň dva znaky.' : 'Nic jsme nenašli. Zkuste jiný nebo delší výraz.'}</p>
+		<section n:foreach="$results as $group" class="admin-search-group">
+			<div class="panel-heading">
+				<h2>{$group['label']}</h2>
+				<a n:if="$type === '' && $group['hasMore']" href="{$group['url']}">Další výsledky v této oblasti</a>
+			</div>
+			<ul class="accounts" role="list">
+				<li n:foreach="$group['items'] as $item">
+					<a href="{$item['url']}" class="dashboard-recipe" n:attr="data-admin-modal: $item['modal'] ? '' : null">
+						<strong>{$item['title']}</strong>
+						<span n:if="$item['detail'] !== ''">{$item['detail']}</span>
+					</a>
+				</li>
+			</ul>
+		</section>
+		{ifset $paginator}
+			{include '../pagination.latte'}
+		{/ifset}
+	</section>

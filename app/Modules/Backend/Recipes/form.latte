@@ -1,0 +1,349 @@
+{block title}{$recipe ? $recipe->title : $heading}{/block}
+
+{block pageBreadcrumb}
+	<a n:href="default">Zpět na recepty</a>
+{/block}
+
+{block pageActions}
+	<a n:if="$recipe"
+		n:href=":Frontend:Recipe:detail, slug: $recipe->slug"
+		class="btn btn-outline-secondary"
+		title="Otevřít poslední uloženou verzi v nové záložce"
+		target="_blank" rel="noopener noreferrer">
+		<svg class="admin-icon" aria-hidden="true">
+			<use href="{$basePath}/assets/admin-icons.svg#eye"></use>
+		</svg>
+		{$recipe->is_published ? 'Zobrazit na webu' : 'Zobrazit náhled'}
+	</a>
+{/block}
+
+{block content}
+	<div class="recipe-editor-page">
+		<nav class="recipe-editor-nav" aria-label="Části receptu">
+			<a href="#recipe-details">Údaje</a>
+			<a href="#recipe-ingredient-editor">Suroviny</a>
+			<a href="#recipe-procedure-editor">Postup</a>
+			<a href="#recipe-photos">Fotografie</a>
+		</nav>
+		<form n:name="recipeForm" class="form-panel recipe-editor-form">
+			{foreach $flashes as $flash}
+				<p
+					n:if="$flash->type === 'recipe-saved'"
+					class="alert alert-success admin-status-toast"
+					data-recipe-save-status
+					role="status"
+				>
+					<svg class="admin-icon" aria-hidden="true" viewBox="0 0 24 24">
+						<path d="m5 12 4 4L19 6"/>
+					</svg>
+					{$flash->message}
+				</p>
+			{/foreach}
+			<ul n:if="$form->getErrors()" class="alert alert-danger admin-validation-summary" role="alert">
+				<li n:foreach="$form->getErrors() as $error">{$error}</li>
+			</ul>
+			<section id="recipe-details" class="card recipe-editor-section" aria-labelledby="recipe-details-title">
+				<h2 class="card-header" id="recipe-details-title">Základní údaje</h2>
+				<div class="card-body recipe-fields">
+					<div class="recipe-field recipe-field-name">
+						{label title /}
+						{input title}
+						{include recipeFieldErrors, control: $form['title']}
+					</div>
+					<div class="recipe-field recipe-field-name">
+						{label slug /}
+						<input n:name="slug" aria-describedby="recipe-slug-help">
+						<small class="description" id="recipe-slug-help">Prázdná adresa se vytvoří z názvu.</small>
+						{include recipeFieldErrors, control: $form['slug']}
+					</div>
+					<div class="recipe-field">
+						{label minutes /}
+						{input minutes}
+						{include recipeFieldErrors, control: $form['minutes']}
+					</div>
+					<div class="recipe-field">
+						{label servings /}
+						{input servings}
+						{include recipeFieldErrors, control: $form['servings']}
+					</div>
+					<div class="recipe-field">
+						{label difficulty /}
+						{input difficulty}
+						{include recipeFieldErrors, control: $form['difficulty']}
+					</div>
+					<fieldset class="recipe-field recipe-field-wide recipe-categories">
+						<legend>Kategorie</legend>
+						<small>Vyberte jeden hlavní druh jídla. Výběrem podkategorie se při uložení doplní i nadřazená kategorie.</small>
+						<div class="category-picker" hidden>
+							<input type="search" class="form-control" placeholder="Hledat kategorii…" aria-label="Hledat kategorii" autocomplete="off">
+							<div class="chosen-categories" aria-live="polite"></div>
+							<span role="status" hidden>Žádná kategorie neodpovídá hledání.</span>
+						</div>
+						<details n:foreach="$categoryGroups as $group => $options">
+							<summary>{$group}</summary>
+							<div>
+								{foreach $options as $option}
+									{var $key = $option->id}
+									<label n:class="!$option->parent_id && $option->section_code === 'main' ? category-root">
+										<input n:name="categories:$key"> {$option->name}
+									</label>
+								{/foreach}
+							</div>
+						</details>
+						<a n:if="!$categoryGroups" n:href=":Backend:Categories:create">Přidat kategorii</a>
+						{include recipeFieldErrors, control: $form['categories']}
+					</fieldset>
+					<fieldset class="recipe-field recipe-field-wide home-tags">
+						<legend>{$form['homeTags']->getCaption()}</legend>
+						<div>{input homeTags}</div>
+					</fieldset>
+					<div class="recipe-field recipe-field-wide">
+						{label description /}
+						{input description}
+						{include recipeFieldErrors, control: $form['description']}
+					</div>
+				</div>
+			</section>
+			{input ingredients}
+			{input instructions}
+			{input photoPlan}
+			<section
+				id="recipe-ingredient-editor"
+				class="card recipe-editor-section"
+				aria-labelledby="recipe-ingredient-editor-title"
+				data-admin-sort
+				hidden
+			>
+				<h2 class="card-header" id="recipe-ingredient-editor-title">Suroviny</h2>
+				<div class="card-body">
+					<datalist id="recipe-ingredient-catalog">
+						<option n:foreach="$catalog as $item" value="{$item->name}"></option>
+					</datalist>
+					<p n:if="$energy !== null" class="description">
+						{if $energy['count'] === $energy['total']}Celý recept{else}Součet z {$energy['count']} z {$energy['total']} položek{/if}: {$energy['kcal']} kcal
+					</p>
+					<div data-ingredient-rows data-sort-list></div>
+					<button type="button" class="btn btn-outline-secondary btn-add" data-add-ingredient>Přidat surovinu</button>
+					<template data-ingredient-row>
+						<div class="ingredient-row" data-sort-item>
+							<label>
+								Název suroviny
+								<input
+									class="form-control"
+									type="text"
+									list="recipe-ingredient-catalog"
+									maxlength="200"
+									data-field="name"
+								>
+							</label>
+							<label>Jednotka
+								<select class="form-select" data-field="unit">
+									<option value="">Bez jednotky</option>
+									<option
+										n:foreach="$units as $code => $unit"
+										value="{$code}"
+										n:attr="data-inactive: !$unit->is_active ? 'true' : null"
+									>{$unit->label}{if !$unit->is_active} (neaktivní){/if}</option>
+								</select>
+							</label>
+							<label>
+								Množství
+								<input class="form-control" type="text" inputmode="decimal" maxlength="13" data-field="quantity">
+							</label>
+							<div class="recipe-item-actions">
+								{include '../@sort-controls.latte'}
+								<button
+									type="button"
+									class="btn icon-button"
+									data-remove-ingredient
+									aria-label="Odebrat surovinu"
+									title="Odebrat surovinu"
+								>
+									<svg class="admin-icon" aria-hidden="true">
+										<use href="{$basePath}/assets/admin-icons.svg#close"></use>
+									</svg>
+								</button>
+							</div>
+						</div>
+					</template>
+				</div>
+			</section>
+			<section
+				id="recipe-procedure-editor"
+				class="card recipe-editor-section"
+				aria-labelledby="recipe-procedure-editor-title"
+				data-admin-sort
+				hidden
+			>
+				<h2 class="card-header" id="recipe-procedure-editor-title">Postup</h2>
+				<div class="card-body">
+					<div data-procedure-sections></div>
+					<button type="button" class="btn btn-outline-secondary btn-add" data-add-section>Přidat sekci</button>
+					<template data-procedure-section>
+						<div class="procedure-form-section">
+							<div class="procedure-form-heading">
+								<label>
+									Název sekce (volitelné)
+									<input
+										class="form-control"
+										type="text"
+										maxlength="120"
+										placeholder="Například Těsto nebo Poleva"
+										data-section-title
+									>
+								</label>
+								<button
+									type="button"
+									class="btn icon-button"
+									data-remove-section
+									aria-label="Odebrat sekci"
+									title="Odebrat sekci"
+								>
+									<svg class="admin-icon" aria-hidden="true">
+										<use href="{$basePath}/assets/admin-icons.svg#close"></use>
+									</svg>
+								</button>
+							</div>
+							<ol data-procedure-steps data-sort-list></ol>
+							<button type="button" class="btn btn-outline-secondary btn-add" data-add-step>Přidat krok</button>
+						</div>
+					</template>
+					<template data-procedure-step>
+						<li data-sort-item>
+							<div data-step-editor></div>
+							<div class="recipe-item-actions step-actions">
+								{include '../@sort-controls.latte'}
+								<button
+									type="button"
+									class="btn icon-button"
+									data-remove-step
+									aria-label="Odebrat krok"
+									title="Odebrat krok"
+								>
+									<svg class="admin-icon" aria-hidden="true">
+										<use href="{$basePath}/assets/admin-icons.svg#close"></use>
+									</svg>
+								</button>
+							</div>
+						</li>
+					</template>
+				</div>
+			</section>
+			<section id="recipe-photos" class="card recipe-editor-section" aria-labelledby="recipe-photos-title" data-admin-sort>
+				<h2 class="card-header" id="recipe-photos-title">Fotografie</h2>
+				<div class="card-body">
+					<p class="description">První fotka je úvodní. Pořadí změníte přetažením za úchyt nebo šipkami.</p>
+					<label n:name="photos" class="recipe-photo-drop" data-photo-drop>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#upload"></use>
+						</svg>
+						<strong>Vybrat fotografie</strong>
+						<span>nebo sem přetáhněte více souborů najednou</span>
+						{input photos}
+					</label>
+					{include recipeFieldErrors, control: $form['photos']}
+					<p class="recipe-photo-status" role="status" data-photo-status></p>
+					<ol class="recipe-gallery" data-photo-list data-sort-list>
+						<li n:foreach="$photos as $photo" class="recipe-photo-card" data-sort-item data-photo-key="p{$photo->id}">
+							<img
+								class="recipe-preview"
+								src="{$basePath}/{$photo->image_path|imageGenerator:true, 300, 200}"
+								alt=""
+								draggable="false"
+								loading="lazy"
+							>
+							{include photoControls}
+						</li>
+					</ol>
+					<div class="recipe-photo-pending" data-photo-pending hidden>
+						<span data-photo-removed-count></span>
+						<button type="button" class="btn btn-outline-secondary" data-photo-undo>Vrátit odebrané fotky</button>
+					</div>
+					<template data-photo-card>
+						<li class="recipe-photo-card" data-sort-item>
+							<img class="recipe-preview" alt="" draggable="false">
+							{include photoControls}
+						</li>
+					</template>
+				</div>
+			</section>
+			<noscript>Pro zadávání surovin a postupu zapněte JavaScript.</noscript>
+			<footer class="recipe-editor-actions">
+				<div class="recipe-publication-actions">
+					{input published}
+					<a
+						n:if="$recipe"
+						n:href="delete, id: $recipe->id"
+						class="btn icon-button recipe-delete"
+						data-recipe-delete
+						aria-label="Smazat recept"
+						title="Smazat recept"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#trash"></use>
+						</svg>
+					</a>
+				</div>
+				<div>
+					<a n:href="default" class="btn btn-outline-secondary">Zrušit</a>
+					{input save}
+				</div>
+			</footer>
+		</form>
+		<div
+			n:if="$recipe"
+			class="modal recipe-confirm"
+			data-recipe-delete-confirm
+			aria-labelledby="recipe-delete-title"
+			aria-hidden="true"
+			tabindex="-1"
+		>
+			<div class="modal-dialog modal-dialog-centered">
+				<form n:name="deleteForm" action="{link delete, id: $recipe->id}" class="modal-content">
+					<header class="modal-header">
+						<h2 class="modal-title" id="recipe-delete-title">Smazat recept?</h2>
+					</header>
+					<div class="modal-body">Recept <strong>{$recipe->title}</strong> bude trvale odstraněn.</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Zrušit</button>
+						<input n:name="delete" class="btn btn-danger">
+					</div>
+				</form>
+			</div>
+		</div>
+		<div class="modal recipe-confirm" data-photo-confirm aria-labelledby="photo-remove-title" aria-hidden="true" tabindex="-1">
+			<div class="modal-dialog modal-dialog-centered">
+				<div class="modal-content">
+					<header class="modal-header">
+						<h2 class="modal-title" id="photo-remove-title">Odebrat fotografii?</h2>
+					</header>
+					<div class="modal-body" data-photo-confirm-message></div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Zrušit</button>
+						<button type="button" class="btn btn-danger" data-photo-confirm-remove>Odebrat fotografii</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+{define recipeFieldErrors, $control}
+	<div n:foreach="$control->getErrors() as $error" class="admin-field-error">{$error}</div>
+{/define}
+
+{define photoControls}
+	<div class="recipe-item-actions recipe-photo-actions">
+		{include '../@sort-controls.latte'}
+		<button
+			type="button"
+			class="btn icon-button recipe-delete"
+			data-photo-remove
+			aria-label="Odebrat fotografii"
+			title="Odebrat fotografii"
+		>
+			<svg class="admin-icon" aria-hidden="true">
+				<use href="{$basePath}/assets/admin-icons.svg#trash"></use>
+			</svg>
+		</button>
+	</div>
+{/define}

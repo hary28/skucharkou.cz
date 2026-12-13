@@ -1,0 +1,96 @@
+.category-section summary,
+.recipe-categories summary {
+	padding: 0.45rem 0;
+	cursor: pointer;
+	font-weight: 650;
+}
+
+.recipe-categories details {
+	border-top: 1px solid var(--line);
+	summary { font-size: 0.85rem; }
+
+	.category-root {
+		flex-basis: 100%;
+		font-weight: 650;
+	}
+}
+
+.account > :is(.icon-button, .account-actions) {
+	justify-self: end;
+}
+.unit-summary {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-width: 0;
+
+	.recipe-item-actions {
+		flex: none;
+	}
+}
+.admin-delete-panel > p:first-child {
+	margin-top: 0;
+}
+.admin-delete-panel .admin-form-fields:empty {
+	display: none;
+}
+
+@media (max-width: 40rem) {
+	:root {
+		--admin-control-height: 42px;
+		--admin-input-height: 42px;
+	}
+	.form-control,
+	.form-select,
+	.recipe-toolbar + .ql-container .ql-editor {
+		font-size: 1rem;
+	}
+	.account {
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.35rem 0.4rem;
+	}
+	.account > :is(.account-meta, .status) {
+		grid-column: 1;
+		justify-self: start;
+	}
+	.account > :is(.icon-button, .account-actions) {
+		grid-column: 2;
+		grid-row: 1;
+	}
+	.account:has(> :is(.account-meta, .status)) > :is(.icon-button, .account-actions) {
+		grid-row: 1 / span 2;
+	}
+}
+
+.category-section {
+	margin-bottom: 0.6rem;
+	.category-child { margin-left: clamp(0.5rem, 2vw, 1.5rem); }
+	summary { padding-block: 0.7rem; color: var(--accent); }
+	.accounts { border-top: 1px solid var(--line); }
+}
+@media (max-width: 40rem) {
+	.unit-summary { flex-wrap: wrap-reverse; }
+	.account > .btn-outline-secondary { grid-column: 1 / -1; margin-top: 0.5rem; }
+}
+
+.category-picker {
+	display: grid;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+.recipe-categories .category-picker { margin: 0.4rem 0; }
+.chosen-categories {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+
+	&:empty { display: none; }
+	.btn {
+		background: var(--active);
+		min-height: 1.8rem;
+		font-size: 0.82rem;
+		padding: 0.25rem 0.6rem;
+		border-color: transparent;
+		&:hover { border-color: var(--accent); }
+	}
+}

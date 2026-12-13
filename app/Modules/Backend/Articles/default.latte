@@ -1,0 +1,28 @@
+{block title}Články{/block}
+
+{block pageActions}
+	<a n:href="create" class="btn btn-primary btn-add">Přidat článek</a>
+{/block}
+
+{block content}
+	<section class="card">
+		<ul class="accounts" role="list">
+			<li n:foreach="$articles as $article" class="account">
+				<div class="account-details">
+					<h2><a n:href="edit, id: $article->id">{$article->title}</a></h2>
+				</div>
+				<span n:class="badge, status, $article->is_published ? active">{$article->is_published ? 'Publikováno' : 'Koncept'}</span>
+				<div class="account-actions">
+					<a n:href="edit, id: $article->id" class="btn icon-button" title="Upravit" aria-label="Upravit článek {$article->title}">
+						{include '../@icon.latte', icon: 'edit'}
+					</a>
+					<a n:href="delete, id: $article->id" class="btn icon-button admin-delete" title="Smazat" aria-label="Smazat článek {$article->title}" data-admin-modal>
+						{include '../@icon.latte', icon: 'trash'}
+					</a>
+				</div>
+			</li>
+		</ul>
+		<p n:if="!$articles" class="empty">Zatím tu nejsou žádné články.</p>
+		{include '../pagination.latte'}
+	</section>
+{/block}

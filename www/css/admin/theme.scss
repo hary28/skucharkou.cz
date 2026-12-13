@@ -1,0 +1,82 @@
+:root {
+	color-scheme: light;
+	font-family: system-ui, sans-serif;
+	background: var(--canvas);
+	color: var(--ink);
+	--canvas: #f6f7f4;
+	--surface: #fff;
+	--soft: #f4f6f4;
+	--accent: #17624c;
+	--active: #e3f3ea;
+	--primary: #17624c;
+	--primary-ink: #fff;
+	--ink: #192f29;
+	--muted: #586b65;
+	--line: #dfe6e2;
+	--control-border: #82978e;
+	--warning: #fff1d9;
+	--warning-ink: #85510c;
+	--danger: #b23136;
+	--danger-soft: #ffebeb;
+	--sidebar: #153f35;
+	--focus: #246eb0;
+	--gutter: clamp(0.875rem, 2vw, 1.5rem);
+	--shadow: 0 2px 5px #172a2206, 0 1px 2px #172a2205;
+	--bs-body-bg: var(--surface);
+	--bs-body-color: var(--ink);
+	--bs-secondary-bg: var(--surface);
+	--bs-secondary-color: var(--muted);
+	--bs-border-width: 1px;
+	--bs-border-radius: 0.55rem;
+	--bs-border-color: var(--control-border);
+	--bs-success-bg-subtle: var(--active);
+	--bs-success-text-emphasis: var(--accent);
+	--bs-success-border-subtle: var(--line);
+	--bs-danger-bg-subtle: var(--danger-soft);
+	--bs-danger-text-emphasis: var(--danger);
+	--bs-danger-border-subtle: var(--line);
+	--admin-control-height: 34px;
+	--admin-input-height: 35px;
+}
+
+:root[data-admin-theme='dark'] {
+	color-scheme: dark;
+	--canvas: #111c19;
+	--surface: #1b2821;
+	--soft: #223229;
+	--accent: #a9dec4;
+	--active: #2a4738;
+	--primary: #a9dec4;
+	--primary-ink: #10251c;
+	--ink: #eef5ef;
+	--muted: #b6c8bc;
+	--line: #394e42;
+	--control-border: #698776;
+	--warning: #392e28;
+	--warning-ink: #efc8a9;
+	--danger: #ffa9a2;
+	--danger-soft: #482b2b;
+	--sidebar: #102e27;
+	--focus: #83caff;
+	--shadow: 0 12px 30px #0003;
+}
+
+* {
+	box-sizing: border-box;
+}
+[hidden] {
+	display: none !important;
+}
+body {
+	margin: 0;
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+a {
+	text-underline-offset: 0.2em;
+	color: var(--accent);
+}
+:focus-visible {
+	outline: 3px solid var(--focus);
+	outline-offset: 3px;
+}

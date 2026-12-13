@@ -1,0 +1,57 @@
+{block title}Suroviny{/block}
+
+{block pageActions}
+	<a n:href="create" class="btn btn-primary btn-add" data-admin-modal>Přidat surovinu</a>
+{/block}
+
+{block content}
+	<nav class="list-filters" aria-label="Filtrovat suroviny">
+		<a n:foreach="['' => 'Všechny', 'review' => 'Ke schválení', 'approved' => 'Schválené'] as $key => $label"
+			n:href="default, status: $key, page: 1"
+			n:attr="aria-current: $status === $key ? 'page' : null">
+			<span>{$label}</span>
+			<strong>{$counts[$key]|number:0, ',', ' '}</strong>
+		</a>
+	</nav>
+	<section class="card" data-admin-list>
+		<p class="alert alert-success admin-status-toast" data-admin-list-status role="status" hidden></p>
+		{include '../@list-search.latte', parameter: 'status', value: $status, prompt: 'Hledat surovinu podle názvu'}
+		<ul n:attr="hidden: !$ingredients" class="accounts" role="list">
+			<li n:foreach="$ingredients as $ingredient" class="account" data-admin-list-row="ingredient-{$ingredient->id}">
+				<div class="recipe-summary">
+					{include '../@thumbnail.latte', path: $ingredient->image_path}
+					<div class="account-details">
+						<h2><a n:href="edit, id: $ingredient->id" data-admin-modal>{$ingredient->name}</a></h2>
+						<p>{$ingredient->kcal_per_100g === null ? 'Kalorie neuvedeny' : $ingredient->kcal_per_100g . ' kcal / 100 g'}<span n:if="$ingredient->nutrition_source"> · {$ingredient->nutrition_source}</span></p>
+					</div>
+				</div>
+				<span n:class="badge, status, $ingredient->is_approved ? active">{$ingredient->is_approved ? 'Schváleno' : 'Ke schválení'}</span>
+				<div class="account-actions">
+					<a
+						n:href="edit, id: $ingredient->id"
+						class="btn icon-button"
+						data-admin-modal
+						aria-label="Upravit surovinu {$ingredient->name}"
+						title="Upravit"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#edit"></use>
+						</svg>
+					</a>
+					<a
+						n:href="delete, id: $ingredient->id"
+						class="btn icon-button admin-delete"
+						data-admin-modal
+						aria-label="Smazat surovinu {$ingredient->name}"
+						title="Smazat"
+					>
+						<svg class="admin-icon" aria-hidden="true">
+							<use href="{$basePath}/assets/admin-icons.svg#trash"></use>
+						</svg>
+					</a>
+				</div>
+			</li>
+		</ul>
+		<p n:attr="hidden: (bool) $ingredients" class="empty" data-admin-list-empty>{$status === 'review' ? 'Žádné suroviny nečekají na schválení.' : 'V tomto výběru nejsou žádné suroviny.'}</p>
+		{include '../pagination.latte', paginator: $paginator}
+	</section>

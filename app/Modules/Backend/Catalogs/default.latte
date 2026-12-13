@@ -1,0 +1,15 @@
+{block title}Číselníky{/block}
+
+{block content}
+	<div class="dashboard-cards catalog-cards">
+		<a n:href=":Backend:Categories:default" class="card dashboard-card">
+			<span class="metric-icon">{include '../@icon.latte', icon: 'catalog'}</span>
+			<strong class="catalog-card-title">Kategorie receptů</strong>
+			<small>Rozdělení receptů a nabídka kategorií na webu.</small>
+		</a>
+		<a n:href=":Backend:Units:default" class="card dashboard-card">
+			<span class="metric-icon metric-gold">{include '../@icon.latte', icon: 'leaf'}</span>
+			<strong class="catalog-card-title">Jednotky</strong>
+			<small>Jednotky surovin a jejich převody na gramy.</small>
+		</a>
+	</div>

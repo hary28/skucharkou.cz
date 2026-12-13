@@ -1,0 +1,28 @@
+{block title}Revize receptů{/block}
+
+{block content}
+	<nav class="list-filters" aria-label="Filtrovat revize">
+		<a n:foreach="$states as $key => $label" n:href="default, status: $key, page: 1"
+			n:attr="aria-current: $status === $key ? 'page' : null">
+			<span>{$label}</span>
+			<strong>{$counts[$key] ?? 0}</strong>
+		</a>
+	</nav>
+	<section class="card recipe-list-panel">
+		<ul class="accounts recipe-list" role="list">
+			<li n:foreach="$revisions as $item" class="account">
+				<div class="recipe-summary">
+					{var $photo = $item->image_path ?: $item->cover}
+					{include '../@thumbnail.latte', path: $photo}
+					<div class="account-details">
+						<h2><a n:href="detail, id: $item->id">{$item->title}</a></h2>
+						<p>Revize #{$item->id} · {$item->created_at|date:'j. n. Y H:i'}</p>
+					</div>
+				</div>
+				<a n:href="detail, id: $item->id" class="btn btn-outline-secondary">Porovnat změny</a>
+			</li>
+		</ul>
+		<p n:if="!$revisions" class="empty">V tomto výběru nejsou žádné revize.</p>
+		{include '../pagination.latte'}
+	</section>
+{/block}

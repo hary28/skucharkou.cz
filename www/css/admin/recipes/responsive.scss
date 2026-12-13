@@ -1,0 +1,55 @@
+@media (max-width: 40rem) {
+	.recipe-fields {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.65rem;
+	}
+	.recipe-field { grid-column: 1; }
+	.recipe-editor-nav {
+		justify-content: space-between;
+		gap: 0.25rem;
+
+		a {
+			padding-inline: 0.1rem;
+			font-size: 0.82rem;
+		}
+	}
+	.recipe-editor-actions {
+		column-gap: 0.3rem;
+		padding: 0.45rem 0.5rem max(0.45rem, env(safe-area-inset-bottom));
+
+		> div:last-child {
+			gap: 0.3rem;
+			margin-left: auto;
+		}
+		.btn {
+			--bs-btn-padding-x: 0.55rem;
+		}
+	}
+	.recipe-editor-form .procedure-form-section ol {
+		padding-inline-start: 1.1rem;
+	}
+	.recipe-editor-form .ingredient-row {
+		grid-template-columns: minmax(0, 1fr) 7.5rem;
+		padding-bottom: 0.65rem;
+		border-bottom: 1px solid var(--line);
+
+		label:first-child { grid-column: 1; }
+		.recipe-item-actions {
+			grid-column: 2;
+			grid-row: 1;
+			align-self: end;
+			padding-bottom: 0.35rem;
+		}
+	}
+}
+@media (max-width: 23rem) {
+	.recipe-editor-form .ingredient-row {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.recipe-editor-form .ingredient-row label:first-child { grid-column: 1 / -1; }
+	.recipe-editor-form .ingredient-row .recipe-item-actions {
+		grid-column: 1 / -1;
+		grid-row: auto;
+		justify-self: end;
+	}
+}

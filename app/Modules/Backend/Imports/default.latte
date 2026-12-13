@@ -1,0 +1,65 @@
+{block title}Import receptů{/block}
+
+{block content}
+	<nav class="list-filters import-filters" aria-label="Filtrovat importy">
+		<a n:href="default, status: '', page: 1" n:attr="aria-current: $status === '' ? 'page' : null">
+			<span>Celkem k importu</span>
+			<strong>{array_sum($counts)|number:0, ',', ' '}</strong>
+		</a>
+		<a n:foreach="$states as $key => $label" n:href="default, status: $key, page: 1" n:attr="aria-current: $status === $key ? 'page' : null">
+			<span>{$label}</span>
+			<strong>{($counts[$key] ?? 0)|number:0, ',', ' '}</strong>
+		</a>
+	</nav>
+	<section class="card import-list">
+		<form class="admin-search-form" method="get" action="{link default, q: '', status: ''}">
+			<label>
+				Název nebo původní ID
+				<input class="form-control" type="search" name="q" value="{$query}" maxlength="120">
+			</label>
+			<label>
+				Stav importu
+				<select class="form-select" name="status">
+					<option value="">Všechny stavy ({array_sum($counts)|number:0, ',', ' '})</option>
+					<option n:foreach="$states as $key => $label" value="{$key}" n:attr="selected: $status === $key">{$label} ({($counts[$key] ?? 0)|number:0, ',', ' '})</option>
+				</select>
+			</label>
+			<button class="btn btn-primary">Filtrovat</button>
+			<a n:if="$query !== '' || $status !== ''" n:href="default, q: '', status: ''" class="btn btn-outline-secondary">Zrušit filtr</a>
+		</form>
+		<div class="panel-heading">
+			<h2>Recepty ({$paginator->itemCount|number:0, ',', ' '})</h2>
+			<span>Od nejnavštěvovanějších</span>
+		</div>
+		<ul n:if="$items" class="accounts" role="list">
+			<li n:foreach="$items as $item">
+				<a n:href="detail, id: $item->legacy_id, page: $paginator->page" class="dashboard-recipe">
+					<div class="recipe-summary">
+						<img
+							n:if="$item->image_path"
+							src="{$basePath}/{$item->image_path|imageGenerator:true, 100, 100}"
+							alt=""
+							loading="lazy"
+							width="72"
+							height="56"
+						>
+						<div class="account-details">
+							<strong>{$item->title}</strong>
+							<p class="recipe-list-meta">
+								<span>#{$item->legacy_id}</span>
+								<span n:if="$item->reason">{$reasons[$item->reason] ?? $item->reason}</span>
+								<span n:if="$item->duplicate_of_recipe_id">Cílový recept #{$item->duplicate_of_recipe_id}</span>
+								<span>{$item->views|number:0, ',', ' '} zobrazení</span>
+								<span n:if="$item->has_photo && !$item->recipe_id">Původní foto</span>
+								<span n:if="$item->recipe_id && !$item->image_path">Bez nové fotky</span>
+							</p>
+						</div>
+					</div>
+					<span n:class="badge, status, $item->status === 'done' ? active, $item->status === 'failed' ? failed">{$states[$item->status]}</span>
+				</a>
+			</li>
+		</ul>
+		<p n:if="!$items" class="empty">Tomuto výběru neodpovídá žádný recept.</p>
+		{include '../pagination.latte', paginator: $paginator}
+	</section>
+{/block}
