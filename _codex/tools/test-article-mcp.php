@@ -32,7 +32,7 @@ $db->query('CREATE TEMPORARY TABLE users (id INT PRIMARY KEY, session_version IN
 $db->query("INSERT INTO users VALUES (1, 1, 1, 'admin')");
 
 $client = $oauth->register(['redirect_uris' => [OAuth::Callback], 'token_endpoint_auth_method' => 'none'], '127.0.0.1');
-$connect = function (string $scope) use ($client, $oauth, $recipes, $articles): RecipeMcpServer {
+$authorize = function (string $scope) use ($client, $oauth): array {
 	$verifier = bin2hex(random_bytes(32));
 	$request = $oauth->authorization([
 		'client_id' => $client['client_id'], 'scope' => $scope, 'redirect_uri' => OAuth::Callback,
@@ -45,9 +45,40 @@ $connect = function (string $scope) use ($client, $oauth, $recipes, $articles): 
 		'redirect_uri' => OAuth::Callback, 'code_verifier' => $verifier,
 	], null);
 	Assert::same($scope, $tokens['scope']);
-	$renewed = $oauth->exchange([
-		'grant_type' => 'refresh_token', 'refresh_token' => $tokens['refresh_token'], 'client_id' => $client['client_id'],
-	], null);
+	Assert::same(3600, $tokens['expires_in']);
+	return $tokens;
+};
+
+$refresh = static fn(array $pair, array $extra = []) => $oauth->exchange($extra + [
+	'grant_type' => 'refresh_token', 'refresh_token' => $pair['refresh_token'], 'client_id' => $client['client_id'],
+], null);
+
+$first = $authorize('recipes offline_access');
+$second = $authorize('articles');
+Assert::same(['recipes'], $oauth->accessScopes($first['access_token']));
+$db->query('UPDATE mcp_grants SET access_until = ?, expires = ? WHERE access_hash = ?',
+	time() - 1, time() + 120, hash('sha256', $first['access_token']));
+Assert::same([], $oauth->accessScopes($first['access_token']));
+Assert::exception(fn() => $refresh($first, ['scope' => 'articles']), DomainException::class, 'invalid_scope');
+$now = time();
+$next = $refresh($first, ['scope' => 'offline_access recipes']);
+Assert::same(3600, $next['expires_in']);
+Assert::true($next['refresh_token'] !== $first['refresh_token']);
+Assert::same(['recipes'], $oauth->accessScopes($next['access_token']));
+$expiry = $db->fetchField('SELECT expires FROM mcp_grants WHERE refresh_hash = ?', hash('sha256', $next['refresh_token']));
+Assert::true($expiry >= $now + 90 * 86400 && $expiry <= time() + 90 * 86400);
+Assert::exception(fn() => $refresh($first), DomainException::class, 'invalid_grant');
+Assert::same([], $oauth->accessScopes($next['access_token']));
+Assert::exception(fn() => $refresh($next), DomainException::class, 'invalid_grant');
+Assert::same(['articles'], $oauth->accessScopes($second['access_token']));
+$third = $refresh($second);
+Assert::same(['articles'], $oauth->accessScopes($third['access_token']));
+$db->query('UPDATE mcp_grants SET expires = ? WHERE refresh_hash = ?', time() - 1, hash('sha256', $third['refresh_token']));
+Assert::exception(fn() => $refresh($third), DomainException::class, 'invalid_grant');
+
+$connect = function (string $scope) use ($authorize, $refresh, $oauth, $recipes, $articles): RecipeMcpServer {
+	$tokens = $authorize($scope);
+	$renewed = $refresh($tokens);
 	Assert::same($scope, $renewed['scope']);
 	Assert::same([], $oauth->accessScopes($tokens['access_token']));
 	return new RecipeMcpServer($recipes, $articles, $oauth->accessScopes($renewed['access_token']));

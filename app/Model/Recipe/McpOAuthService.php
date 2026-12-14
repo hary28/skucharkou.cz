@@ -101,6 +101,29 @@ final class McpOAuthService
 
 	public function exchange(#[\SensitiveParameter] array $data, #[\SensitiveParameter] ?string $basic): array
 	{
+		if (($data['grant_type'] ?? null) !== 'refresh_token') {
+			return $this->issueTokens($data, $basic);
+		}
+
+		$status = 'server_error';
+		try {
+			$result = $this->issueTokens($data, $basic);
+			$status = 'success';
+			return $result;
+		} catch (\DomainException $e) {
+			$status = match ($e->getMessage()) {
+				'invalid_client', 'invalid_scope', 'invalid_grant' => $e->getMessage(),
+				default => 'server_error',
+			};
+			throw $e;
+		} finally {
+			error_log('mcp.oauth.refresh result=' . $status);
+		}
+	}
+
+
+	private function issueTokens(#[\SensitiveParameter] array $data, #[\SensitiveParameter] ?string $basic): array
+	{
 		$id = $data['client_id'] ?? '';
 		$secret = $data['client_secret'] ?? null;
 		$method = $secret === null ? 'none' : 'client_secret_post';
@@ -126,20 +149,30 @@ final class McpOAuthService
 			throw new \DomainException('invalid_grant');
 		}
 		$hash = hash('sha256', $token);
-		$result = $this->db->transaction(function () use ($id, $refresh, $hash, $data): ?array {
+		$result = $this->db->transaction(function () use ($id, $refresh, $hash, $data): array|false|null {
 			$field = $refresh ? 'refresh_hash' : 'code_hash';
 			$row = $this->db->fetch("SELECT g.* FROM mcp_grants g JOIN users u ON u.id = g.user_id
 				WHERE g.$field = ? AND g.client_id = ? AND g.expires > ? AND u.is_active = 1
 				AND u.role = 'admin' AND g.session_version = u.session_version FOR UPDATE", $hash, $id, time());
 			if (!$row) {
 				if ($refresh) {
-					$this->db->query('DELETE FROM mcp_grants WHERE client_id = ? AND id IN
+					$deleted = $this->db->query('DELETE FROM mcp_grants WHERE client_id = ? AND id IN
 						(SELECT grant_id FROM mcp_used_refresh WHERE token_hash = ?)', $id, $hash);
+					if ($deleted->getRowCount()) {
+						return false; // Commit revocation before reporting the replay.
+					}
 				}
 				return null;
 			}
-			if (isset($data['scope']) && $data['scope'] !== $row->scope) {
-				throw new \DomainException('invalid_scope');
+			$scope = $row->scope;
+			if (isset($data['scope'])) {
+				$requested = is_string($data['scope']) ? array_unique(explode(' ', trim($data['scope']))) : [];
+				$granted = explode(' ', $scope);
+				if (!array_intersect(self::ContentScopes, $requested) || array_diff($requested, $granted)
+					|| (!$refresh && array_diff($granted, $requested))) {
+					throw new \DomainException('invalid_scope');
+				}
+				$scope = implode(' ', array_intersect($granted, $requested));
 			}
 			if ($refresh) {
 				$this->db->query('INSERT INTO mcp_used_refresh', ['token_hash' => $hash, 'grant_id' => $row->id]);
@@ -153,23 +186,28 @@ final class McpOAuthService
 			}
 			$access = self::randomToken();
 			$next = self::randomToken();
-			$expires = $refresh ? (int) $row->expires : time() + 30 * 86400;
-			$ttl = min(3600, $expires - time());
+			$now = time();
+			$ttl = 3600;
 			$this->db->query('UPDATE mcp_grants SET ? WHERE id = ?', [
 				'code_hash' => null,
 				'access_hash' => hash('sha256', $access),
 				'refresh_hash' => hash('sha256', $next),
-				'access_until' => time() + $ttl,
-				'expires' => $expires,
+				'scope' => $scope,
+				'access_until' => $now + $ttl,
+				'expires' => $now + 90 * 86400,
 			], $row->id);
 			return [
 				'access_token' => $access,
 				'token_type' => 'Bearer',
 				'expires_in' => $ttl,
 				'refresh_token' => $next,
-				'scope' => $row->scope,
+				'scope' => $scope,
 			];
 		});
+		if ($result === false) {
+			error_log('mcp.oauth.replay action=grant_revoked');
+			throw new \DomainException('invalid_grant');
+		}
 		return $result ?? throw new \DomainException('invalid_grant');
 	}
 

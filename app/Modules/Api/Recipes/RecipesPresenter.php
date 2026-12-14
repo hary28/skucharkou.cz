@@ -136,7 +136,8 @@ final class RecipesPresenter implements IPresenter
 			throw new BadRequestException('API není nakonfigurováno.', 503);
 		}
 		$this->response->setHeader('WWW-Authenticate', $mcp
-			? 'Bearer resource_metadata="' . OAuth::Issuer . '/.well-known/oauth-protected-resource/api/mcp", scope="' . implode(' ', OAuth::ContentScopes) . '"'
+			? 'Bearer ' . (preg_match('~^Bearer ~i', $header) ? 'error="invalid_token", ' : '')
+				. 'resource_metadata="' . OAuth::Issuer . '/.well-known/oauth-protected-resource/api/mcp", scope="' . implode(' ', OAuth::ContentScopes) . '"'
 			: 'Bearer');
 		throw new BadRequestException('Chybí platný přístupový klíč.', 401);
 	}
