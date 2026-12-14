@@ -1,3 +1,10 @@
+{define energyIcon}
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M12 22a8 8 0 0 1-8-8c0-3 1.5-5.5 4-8 .1 2 1 3.5 2 4.5C12 8 13 5 12 2c5 3 8 7.5 8 12a8 8 0 0 1-8 8Z"/>
+		<path d="M9 19a3 3 0 0 0 6 0c0-2-1.6-3.5-3-5-1.4 1.5-3 3-3 5Z"/>
+	</svg>
+{/define}
+
 {block content}
 	<main id="content" tabindex="-1" class="recipe-detail" data-recipe-detail n:attr="data-slug: $preview ? null : $recipe->slug" data-favorite-url="{link favorite}">
 		<div n:if="$preview" class="recipe-preview-notice">
@@ -23,31 +30,36 @@
 					<h1>{$recipe->title}</h1>
 					<div n:if="$descriptionHtml !== ''" class="recipe-description">{$descriptionHtml|noescape}</div>
 					<div class="meta recipe-facts">
-						<span>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<circle cx="12" cy="12" r="9"/>
-								<path d="M12 7v5l3 2"/>
-							</svg>
-							{$recipe->preparation_minutes} min
-						</span>
-						<span n:if="$difficultyLabel !== null" class="card-difficulty" data-level="{$recipe->difficulty}" title="Náročnost">
-							<svg class="ui-icon" aria-hidden="true"><use href="{('difficulty')|svg}"></use></svg>
-							{$difficultyLabel}
-						</span>
-						<span n:if="$recipe->servings" class="recipe-servings" title="Počet porcí">
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<circle cx="12" cy="12" r="6"/>
-								<path d="M1 3v5q2 3 4 0V3M3 3v18M22 21V3q-3 3-2 10h2"/>
-							</svg>
-							{$recipe->servings} {$recipe->servings <= 4 ? 'porce' : 'porcí'}
-						</span>
-						<span class="recipe-views" title="Počet zobrazení">
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/>
-								<circle cx="12" cy="12" r="3"/>
-							</svg>
-							{$viewCount|number:0, ',', ' '} zobrazení
-						</span>
+						<div class="recipe-fact-pair">
+							<span>
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<circle cx="12" cy="12" r="9"/>
+									<path d="M12 7v5l3 2"/>
+								</svg>
+								{$recipe->preparation_minutes} min
+							</span>
+							<span n:if="$difficultyLabel !== null" class="card-difficulty" data-level="{$recipe->difficulty}" title="Náročnost">
+								<svg class="ui-icon" aria-hidden="true"><use href="{('difficulty')|svg}"></use></svg>
+								{$difficultyLabel}
+							</span>
+						</div>
+						<div class="recipe-fact-pair" n:if="$nutrition['portions'] || $nutrition['kcal_total'] !== null">
+							<span n:if="$nutrition['portions']" class="recipe-servings" title="Počet porcí">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<circle cx="12" cy="12" r="6"/>
+									<path d="M1 3v5q2 3 4 0V3M3 3v18M22 21V3q-3 3-2 10h2"/>
+								</svg>
+								<span data-servings="{$recipe->servings}">{$recipe->servings} {$recipe->servings <= 4 ? 'porce' : 'porcí'}</span>
+							</span>
+							<span n:if="$nutrition['kcal_total'] !== null" class="recipe-energy" title="Orientační energetická hodnota {$nutrition['portions'] ? 'na porci' : 'na dávku'}">
+								{include energyIcon}
+								{if $nutrition['portions']}
+									{$nutrition['kcal_per_serving']} kcal
+								{else}
+									<span data-dose-value="{$nutrition['kcal']}">{$nutrition['kcal_total']}</span> kcal
+								{/if}
+							</span>
+						</div>
 					</div>
 					<div class="recipe-actions">
 						<button n:if="!$preview" type="button" class="cta recipe-save" data-recipe-save aria-pressed="false" hidden>
@@ -56,21 +68,7 @@
 							</svg>
 							<span>Uložit do oblíbených</span>
 						</button>
-						<button type="button" class="recipe-print" data-recipe-print hidden>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>
-							</svg>
-							Vytisknout
-						</button>
-						<button n:if="!$preview" type="button" class="recipe-share" data-recipe-share hidden>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<circle cx="18" cy="5" r="3"/>
-								<circle cx="6" cy="12" r="3"/>
-								<circle cx="18" cy="19" r="3"/>
-								<path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
-							</svg>
-							<span aria-live="polite">Sdílet</span>
-						</button>
+						{include '../_Components/printShare.latte', preview: $preview}
 					</div>
 				</div>
 				<div n:if="$recipe->image_path" class="recipe-visual">
@@ -100,16 +98,57 @@
 		</div>
 		<div class="recipe-columns">
 			<section class="recipe-ingredients" aria-labelledby="recipe-ingredients-title">
-				<h2 id="recipe-ingredients-title">Suroviny</h2>
+				<div class="recipe-ingredients-heading">
+					<h2 id="recipe-ingredients-title">Suroviny<span data-dose-print></span></h2>
+					<button type="button" class="recipe-dose-toggle" hidden aria-controls="recipe-dose" aria-expanded="false"
+						aria-label="Upravit velikost dávky" title="Upravit velikost dávky">
+						<span></span>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/>
+							<circle cx="9" cy="7" r="3"/>
+							<circle cx="15" cy="17" r="3"/>
+						</svg>
+					</button>
+				</div>
+				<div id="recipe-dose" class="recipe-dose" role="group" aria-label="Velikost dávky" hidden>
+					<span>Dávka</span>
+					<button n:foreach="['0.5' => '½', 1 => '1', 2 => '2', 3 => '3'] as $factor => $label" type="button"
+						data-dose="{$factor}" aria-pressed="{$factor === 1 ? 'true' : 'false'}">{$label}×</button>
+				</div>
 				<ul role="list">
 					<li n:foreach="$ingredients as $ingredient">
 						<label class="recipe-ingredient">
 							<input type="checkbox">
 							<span>{$ingredient['name']}</span>
-							<strong n:if="$ingredient['amount'] !== ''">{$ingredient['amount']}</strong>
+							<strong n:if="$ingredient['amount'] !== ''" n:attr="data-quantity: $ingredient['quantity'], data-unit: $ingredient['unit']">{$ingredient['amount']}</strong>
 						</label>
 					</li>
 				</ul>
+				<details class="recipe-nutrition" n:if="$nutrition['kcal_total'] !== null">
+					<summary title="Výživové hodnoty">
+						{include energyIcon}
+						{if $nutrition['portions']}
+							<span><b>≈ {$nutrition['kcal_per_serving']} kcal</b> na porci</span>
+						{else}
+							<span><b>≈ <span data-dose-value="{$nutrition['kcal']}">{$nutrition['kcal_total']}</span> kcal</b> na dávku</span>
+						{/if}
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+					</summary>
+					<div class="recipe-nutrition-body">
+						<div n:if="$nutrition['portions']" class="recipe-nutrition-total">
+							Celá dávka
+							<b>≈ <span data-dose-value="{$nutrition['kcal']}">{$nutrition['kcal_total']}</span> kcal</b>
+						</div>
+						<b n:if="$nutrition['nutrients']" id="recipe-nutrients-title">Živiny {$nutrition['portions'] ? 'na porci' : 'na dávku'}</b>
+						<dl n:if="$nutrition['nutrients']" aria-labelledby="recipe-nutrients-title">
+							<div n:foreach="$nutrition['nutrients'] as $key => $nutrient">
+								<dt>{$nutrient['label']}</dt>
+								<dd><span n:attr="data-dose-value: !$nutrition['portions'] ? $nutrition[$key] : null" data-decimals="1">{str_replace('.', ',', (string) $nutrient['grams'])}</span> g</dd>
+							</div>
+						</dl>
+						<small>{if $nutrition['unspecified']}Hodnoty jsou orientační.{else}Hodnoty se mohou lišit podle použitých surovin a přípravy.{/if}</small>
+					</div>
+				</details>
 			</section>
 			<section class="recipe-method" aria-labelledby="recipe-method-title">
 				<h2 id="recipe-method-title">Postup</h2>

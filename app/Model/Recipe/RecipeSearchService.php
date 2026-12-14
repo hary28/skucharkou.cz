@@ -31,9 +31,9 @@ final class RecipeSearchService
 		));
 		$itemName = 'COALESCE(item.name, item.ingredient) COLLATE utf8mb4_unicode_ci';
 		$itemFilter = implode(' AND ', array_fill(0, count($terms), "LOCATE(?, $itemName) > 0"));
-		return $this->database->fetchAll(
+		return PhotoStorageService::ingredientSuggestions($this->database->fetchAll(
 			"SELECT name AS title, MAX(image_path) AS photo FROM (
-				SELECT c.name COLLATE utf8mb4_unicode_ci AS name, c.image_path FROM ingredients c
+				SELECT c.name COLLATE utf8mb4_unicode_ci AS name, CONCAT(c.id, ':', NULLIF(c.image_path, '')) AS image_path FROM ingredients c
 				LEFT JOIN ingredient_aliases a ON a.ingredient_id = c.id
 				WHERE c.is_approved = 1 AND $catalogFilter
 				UNION ALL
@@ -45,7 +45,7 @@ final class RecipeSearchService
 			) AS names GROUP BY name
 			ORDER BY LOCATE(?, name) = 1 DESC, name LIMIT 4",
 			...array_merge($parameters, $terms, [$query]),
-		);
+		));
 	}
 
 
@@ -65,11 +65,11 @@ final class RecipeSearchService
 				LOCATE(?, recipe.title COLLATE utf8mb4_unicode_ci) > 0 DESC, recipe.title, recipe.id';
 			array_push($parameters, $query, $query);
 		}
-		return $this->database->fetchAll(
-			"SELECT recipe.slug, recipe.title, recipe.preparation_minutes, recipe.difficulty, recipe.image_path
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll(
+			"SELECT recipe.id, recipe.slug, recipe.title, recipe.preparation_minutes, recipe.difficulty, recipe.image_path
 			 FROM recipes AS recipe WHERE $filter ORDER BY $order LIMIT ? OFFSET ?",
 			...array_merge($parameters, [$limit, $offset]),
-		);
+		));
 	}
 
 

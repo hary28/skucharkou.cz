@@ -8,19 +8,23 @@ use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
 
 final class RecipeText
 {
-	public static function sanitize(string $html): string
+	public static function sanitize(string $html, bool $articleImages = false): string
 	{
-		static $sanitizer;
-		$sanitizer ??= new HtmlSanitizer(
-			(new HtmlSanitizerConfig)
+		static $sanitizers = [];
+		if (!isset($sanitizers[$articleImages])) {
+			$config = (new HtmlSanitizerConfig)
 				->withMaxInputLength(240_000)
 				->allowElement('p')->allowElement('div')->allowElement('br')
 				->allowElement('b')->allowElement('strong')->allowElement('i')->allowElement('em')
 				->allowElement('u')->allowElement('s')->allowElement('h2')->allowElement('h3')
 				->allowElement('ul')->allowElement('ol')->allowElement('li')
-				->dropElement('script')->dropElement('style')->dropElement('iframe'),
-		);
-		return $sanitizer->sanitize($html);
+				->dropElement('script')->dropElement('style')->dropElement('iframe');
+			if ($articleImages) {
+				$config = $config->allowElement('img', ['src', 'alt'])->allowRelativeMedias()->allowMediaSchemes([]);
+			}
+			$sanitizers[$articleImages] = new HtmlSanitizer($config);
+		}
+		return $sanitizers[$articleImages]->sanitize($html);
 	}
 
 

@@ -28,17 +28,17 @@ final class RecipeRevisionRepository
 
 	public function page(string $status, int $limit, int $offset): array
 	{
-		return $this->db->fetchAll(
+		return PhotoStorageService::expand('recipes', $this->db->fetchAll(
 			'SELECT v.id, v.recipe_id, v.created_at, v.image_path, r.title, r.image_path AS cover
 			 FROM recipe_revisions v JOIN recipes r ON r.id = v.recipe_id
 			 WHERE v.status = ? ORDER BY v.id DESC LIMIT ? OFFSET ?', $status, $limit, $offset,
-		);
+		));
 	}
 
 
 	public function find(int $id): ?Row
 	{
-		return $this->db->fetch('SELECT * FROM recipe_revisions WHERE id = ?', $id);
+		return PhotoStorageService::expand('recipes', $this->db->fetch('SELECT * FROM recipe_revisions WHERE id = ?', $id));
 	}
 
 
@@ -59,14 +59,14 @@ final class RecipeRevisionRepository
 			$fields['categories'] = $this->recipes->completeCategories($categories, true);
 		}
 		if ($photo !== null) {
-			$fields['image_path'] = $photo;
+			$fields['image_path'] = PhotoStorageService::filename('recipes', $id, $photo);
 		}
 		$this->db->query('INSERT INTO recipe_revisions', [
 			'recipe_id' => $id,
 			'base_hash' => $this->fingerprint($base),
-			'original' => json_encode($base, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+			'original' => $this->encodeOriginal($base),
 			'proposal' => json_encode($fields, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-			'image_path' => $photo,
+			'image_path' => PhotoStorageService::filename('recipes', $id, $photo),
 		]);
 		return [
 			'id' => $id,
@@ -82,6 +82,10 @@ final class RecipeRevisionRepository
 	{
 		$old = json_decode($revision->original, true, flags: JSON_THROW_ON_ERROR);
 		$patch = json_decode($revision->proposal, true, flags: JSON_THROW_ON_ERROR);
+		if (isset($patch['image_path'])) {
+			$old['image_path'] = PhotoStorageService::path('recipes', (int) $revision->recipe_id, $old['image_path'] ?? null);
+			$patch['image_path'] = PhotoStorageService::path('recipes', (int) $revision->recipe_id, $patch['image_path']);
+		}
 		$new = array_replace($old, $patch);
 		$names = array_column($this->categories->list(), 'name', 'id');
 		$changes = [];
@@ -108,7 +112,7 @@ final class RecipeRevisionRepository
 	{
 		$base = $this->snapshot($recipeId);
 		$this->db->query('UPDATE recipe_revisions SET ? WHERE id = ?', [
-			'original' => json_encode($base, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+			'original' => $this->encodeOriginal($base),
 			'base_hash' => $this->fingerprint($base),
 		], $revisionId);
 	}
@@ -125,7 +129,7 @@ final class RecipeRevisionRepository
 		$discard = $this->db->transaction(function () use ($id, $userId, $approve): ?string {
 			$this->db->fetchField('SELECT id FROM recipes WHERE id =
 				(SELECT recipe_id FROM recipe_revisions WHERE id = ?) FOR UPDATE', $id);
-			$row = $this->db->fetch('SELECT * FROM recipe_revisions WHERE id = ? FOR UPDATE', $id);
+			$row = PhotoStorageService::expand('recipes', $this->db->fetch('SELECT * FROM recipe_revisions WHERE id = ? FOR UPDATE', $id));
 			if (!$row || $row->status !== 'review') {
 				throw new \DomainException('Tato revize už nečeká na schválení.');
 			}
@@ -167,7 +171,7 @@ final class RecipeRevisionRepository
 		// Older recipes may have a cover without a gallery entry.
 		$original = json_decode($row->original, true, flags: JSON_THROW_ON_ERROR);
 		if (!$original['gallery'] && !empty($original['image_path'])) {
-			$uploads[] = $original['image_path'];
+			$uploads[] = PhotoStorageService::path('recipes', $id, $original['image_path']);
 			$plan = null;
 		}
 		$this->recipes->save($id, $fields, $items, static fn() => $uploads, $plan, $categories);
@@ -183,6 +187,16 @@ final class RecipeRevisionRepository
 		$data['categories'] = array_column($this->categories->forRecipe($id), 'id');
 		$data['gallery'] = array_column($this->recipes->photos($id), 'image_path');
 		return $data;
+	}
+
+
+	/** Keep the fingerprint based on public paths so pending revisions stay valid. */
+	private function encodeOriginal(array $base): string
+	{
+		$id = (int) $base['id'];
+		$base['image_path'] = PhotoStorageService::filename('recipes', $id, $base['image_path']);
+		$base['gallery'] = array_map(static fn($path) => PhotoStorageService::filename('recipes', $id, $path), $base['gallery']);
+		return json_encode($base, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 	}
 
 

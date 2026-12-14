@@ -2,14 +2,18 @@
 
 {block content}
 	<section class="card form-panel">
-		<p>ChatGPT získá přístup k receptům na skucharkou.cz pod vaším účtem.</p>
-		<ul>
+		<p>ChatGPT získá pod vaším účtem na skucharkou.cz následující oprávnění.</p>
+		<ul n:if="in_array('recipes', $scopes, true)">
 			<li>Může číst frontu importu, recepty a číselníky.</li>
 			<li>Může trvale vyřazovat čekající importy s uvedením důvodu.</li>
 			<li>Může vytvářet a upravovat koncepty, nahrávat fotografie a přidávat suroviny.</li>
 			<li>Může trvale slučovat suroviny ve všech receptech, konceptech i revizích.</li>
 			<li>Může upravovat i schválené suroviny včetně fotografií. Tyto změny se projeví ihned.</li>
 			<li>U publikovaných receptů může navrhnout revizi. Zveřejnit recept nebo schválit změny může jen správce.</li>
+		</ul>
+		<ul n:if="in_array('articles', $scopes, true)">
+			<li>Může číst, vytvářet a upravovat články včetně konceptů a propojovat je s recepty.</li>
+			<li>Může články zveřejnit, stáhnout z webu i trvale smazat. Změny publikovaných článků se projeví ihned.</li>
 		</ul>
 		<p>Přístup platí nejvýše 30 dní i po odhlášení. Kdykoliv ho můžete odvolat v sekci ChatGPT.</p>
 		<p>Pokračujte pouze tehdy, pokud jste připojení zahájili ve svém ChatGPT.</p>

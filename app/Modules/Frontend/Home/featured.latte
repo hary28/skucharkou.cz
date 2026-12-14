@@ -5,7 +5,9 @@
 				<svg class="recipe-of-day-icon" aria-hidden="true"><use href="{('chef-hat')|svg}"></use></svg>
 				RECEPT DNE
 			</small>
-			<h2 class="featured-title">{$recipe->title}</h2>
+			<h2 class="featured-title">
+				<a n:href=":Frontend:Recipe:detail, slug: $recipe->slug">{$recipe->title}</a>
+			</h2>
 			<p n:if="$recipe->description">{$recipe->description}</p>
 			{include '../_Components/recipeMeta.latte', recipe: $recipe}
 			<a class="cta" n:href=":Frontend:Recipe:detail, slug: $recipe->slug">
@@ -22,7 +24,9 @@
 			</div>
 		</article>
 		<div n:class="featured-picture, !$recipe->image_path ? picture-empty" n:attr="hidden: !$iterator->first">
-			<img n:if="$recipe->image_path" src="{$basePath}/{$recipe->image_path|imageGenerator:false, 600, 600}" alt="" loading="{$iterator->first ? 'eager' : 'lazy'}">
+			<a n:if="$recipe->image_path" n:href=":Frontend:Recipe:detail, slug: $recipe->slug" class="featured-photo-link">
+				<img src="{$basePath}/{$recipe->image_path|imageGenerator:false, 600, 600}" alt="{$recipe->title}" loading="{$iterator->first ? 'eager' : 'lazy'}">
+			</a>
 			{include '../_Components/recipeFavorite.latte', recipe: $recipe}
 		</div>
 	{/foreach}

@@ -1,6 +1,6 @@
 (() => {
 	const pager = document.querySelector('.catalog-pages');
-	const selector = catalogGrid ? '[data-catalog-favorites]' : '[data-ingredient-list]';
+	const selector = catalogGrid ? '[data-catalog-favorites]' : '[data-ingredient-list], [data-article-list]';
 	const list = document.querySelector(selector);
 	const next = pager?.querySelector('[rel="next"]');
 	if (!next || !list) return;

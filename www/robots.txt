@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://skucharkou.cz/sitemap.xml
+Sitemap: https://www.skucharkou.cz/sitemap.xml

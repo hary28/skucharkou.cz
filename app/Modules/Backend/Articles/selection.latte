@@ -1,0 +1,25 @@
+<section id="{$section}" class="card recipe-editor-section" data-admin-sort>
+	<h2 class="card-header">{$heading}</h2>
+	<div class="card-body">
+		<p class="description">{$hint}</p>
+		{input $field}
+		<div class="article-lookup">
+			<input type="search" class="form-control" data-article-search="{$searchUrl}" placeholder="{$prompt}" aria-label="{$prompt}"
+				autocomplete="off" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{$section}-matches">
+			<div class="article-matches" id="{$section}-matches" data-article-matches role="listbox" aria-label="{$heading}" hidden></div>
+		</div>
+		<small role="status" class="description" data-article-status>Pokud se našeptávání nenačte, obnovte stránku pomocí Ctrl + F5.</small>
+		<ol class="accounts" data-sort-list></ol>
+		<template data-article-recipe>
+			<li class="article-recipe" data-sort-item>
+				<span data-title></span>
+				<div class="recipe-item-actions">
+					{include '../@sort-controls.latte'}
+					<button type="button" class="btn icon-button recipe-delete" data-remove title="Odebrat položku" aria-label="Odebrat položku">
+						{include '../@icon.latte', icon: 'trash'}
+					</button>
+				</div>
+			</li>
+		</template>
+	</div>
+</section>

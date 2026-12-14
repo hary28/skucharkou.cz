@@ -1,13 +1,59 @@
 {block content}
-	<main id="content" tabindex="-1" class="article-page">
-		<a class="recipe-back" n:href="default"><svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg> Všechny články</a>
+	<main id="content" tabindex="-1" class="article-detail">
+		<div n:if="$preview" class="recipe-preview-notice">
+			<span>{$article->is_published ? 'Naplánováno na ' . App\Model\Recipe\ArticleRepository::localDate($article->publish_at)->format('j. n. Y H:i') : 'Náhled konceptu – článek není zveřejněný.'}</span>
+			<a n:href=":Backend:Articles:edit, id: $article->id">Upravit článek</a>
+		</div>
+		<div class="recipe-print-brand">
+			<img src="{$basePath}/assets/frontend/logo.svg" alt="skucharkou.cz">
+		</div>
 		<article>
-			<h1>{$article->title}</h1>
-			<img n:if="$article->image_path" src="{$basePath}/{$article->image_path|imageGenerator:false, 600, 600}" alt="">
-			<p n:foreach="preg_split('~[\r\n]+~', $article->body, -1, \PREG_SPLIT_NO_EMPTY) as $paragraph">{$paragraph}</p>
-			<a n:if="$article->recipe_slug" class="cta" n:href=":Frontend:Recipe:detail, slug: $article->recipe_slug">
-				Vyzkoušet recept <svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
-			</a>
+			<div class="wrap recipe-banner article-banner">
+				<div n:class="recipe-feature, !$article->image_path ? recipe-feature-text">
+					<div class="recipe-feature-copy">
+						<div class="recipe-category-links">
+							<a class="recipe-back" n:href="default"><svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg> Všechny články</a>
+							<a n:foreach="$tags as $key => $label" n:href="default, tag: $key">{$label}</a>
+						</div>
+						<h1>{$article->title}</h1>
+						<div n:if="$perexHtml !== ''" class="recipe-description article-intro">{$perexHtml|noescape}</div>
+						<div class="meta recipe-facts">
+							<time n:if="$article->publish_at" datetime="{App\Model\Recipe\ArticleRepository::localDate($article->publish_at)->format(\DATE_ATOM)}">{App\Model\Recipe\ArticleRepository::localDate($article->publish_at)->format('j. n. Y')}</time>
+							<time n:if="$article->modified_at && $article->modified_at > $article->publish_at" datetime="{App\Model\Recipe\ArticleRepository::localDate($article->modified_at)->format(\DATE_ATOM)}">Aktualizováno {App\Model\Recipe\ArticleRepository::localDate($article->modified_at)->format('j. n. Y')}</time>
+							<span>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+								{$readingMinutes} min čtení
+							</span>
+						</div>
+						<div class="recipe-actions">{include '../_Components/printShare.latte', preview: $preview}</div>
+					</div>
+					<img n:if="$article->image_path" class="article-cover" src="{$basePath}/{$article->image_path|imageGenerator:false, 1440, 960}" alt="{$article->image_alt ?? ''}" fetchpriority="high">
+				</div>
+			</div>
+			<div n:class="article-layout, $related ? with-related">
+				<div>
+					<div class="article-text">{$bodyHtml|noescape}</div>
+					<div n:if="$article->author_name" id="autor" class="article-author">
+						<strong>Autor článku</strong>
+						<h2><a n:tag-if="$article->author_url" href="{$article->author_url}">{$article->author_name}</a></h2>
+						<p n:if="$article->author_bio">{$article->author_bio}</p>
+					</div>
+				</div>
+				<aside n:if="$related" class="article-page article-related" aria-labelledby="related-title">
+					<h2 id="related-title">Související články</h2>
+					{include 'stories.latte', articles: $related}
+				</aside>
+			</div>
 		</article>
+		<section n:if="$recipes" id="doporucene-recepty" class="article-recommendations">
+			<div class="row">
+				<h2>Doporučené recepty</h2>
+				<a class="section-link" n:href=":Frontend:Catalog:all">Všechny recepty <svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg></a>
+			</div>
+			<div class="grid" data-catalog-favorites="{link :Frontend:Recipe:favorite}">
+				{foreach $recipes as $recipe}
+					{include '../_Components/recipeCard.latte', recipe: $recipe, nested: true}
+				{/foreach}
+			</div>
+		</section>
 	</main>
-{/block}

@@ -29,6 +29,9 @@ final class RecipesPresenter extends BackendPresenter
 	#[Persistent]
 	public string $filter = 'total';
 
+	#[Persistent]
+	public string $sort = 'newest';
+
 	private ?Row $recipe = null;
 	private array $photos = [];
 	private array $ingredientRows = [];
@@ -70,15 +73,26 @@ final class RecipesPresenter extends BackendPresenter
 			'revisions' => 'Revize ke schválení',
 			'imports' => 'Importy ke schválení',
 		];
-		if (!isset($filters[$this->filter])) {
+		$sortOptions = [
+			'newest' => 'Nejnovější',
+			'views' => 'Nejvíce zobrazení',
+			'views-asc' => 'Nejméně zobrazení',
+			'favorites' => 'Nejoblíbenější',
+			'favorites-asc' => 'Nejméně oblíbené',
+		];
+		if (!isset($filters[$this->filter], $sortOptions[$this->sort])) {
 			$this->error();
 		}
 		$counts = $this->recipes->reviewCounts($this->q);
 		$this->template->filters = $filters;
 		$this->template->filter = $this->filter;
+		$this->template->sortOptions = $sortOptions;
+		$this->template->sort = $this->sort;
 		$this->template->counts = $counts;
-		$paginator = $this->paginate($page, (int) $counts[$this->filter]);
-		$this->template->recipes = $this->recipes->page($paginator->getItemsPerPage(), $paginator->getOffset(), $this->filter, $this->q);
+		$paginator = $this->paginate($page, (int) $counts[$this->filter], 50);
+		$this->template->recipes = $this->recipes->page(
+			$paginator->getItemsPerPage(), $paginator->getOffset(), $this->filter, $this->q, $this->sort,
+		);
 		$this->template->difficultyLabels = RecipeDifficulty::labels();
 	}
 
@@ -120,7 +134,8 @@ final class RecipesPresenter extends BackendPresenter
 		$this->template->catalog = $this->catalog();
 		$this->template->categoryGroups = CategoryRepository::grouped($this->categoryOptions ??= $this->categories->list());
 		$this->template->units = $this->units();
-		$this->template->energy = $this->energySummary();
+		$this->template->energy = $this->recipes->nutrition((int) $this->recipe->id);
+		$this->template->nutritionDetails = $this->recipes->nutritionDetails((int) $this->recipe->id);
 	}
 
 
@@ -139,6 +154,9 @@ final class RecipesPresenter extends BackendPresenter
 			->addRule(Form::Range, 'Doba přípravy musí být od %d do %d minut.', [1, 65535]);
 		$form->addInteger('servings', 'Počet porcí')
 			->addRule(Form::Range, 'Počet porcí musí být od 1 do 65535.', [1, 65535]);
+		$form->addInteger('kcal_override', 'Vlastní kcal za celou dávku')
+			->addRule(Form::Range, 'Zadejte nezápornou hodnotu do %d kcal.', [0, 10000000]);
+		$form->addCheckbox('nutrition_batch', 'Uvádět pouze celou dávku bez počtu porcí');
 		$form->addSelect('difficulty', 'Náročnost', RecipeDifficulty::labels())
 			->setPrompt('Neuvedena');
 		$categories = $this->categoryOptions ??= $this->categories->list();
@@ -166,6 +184,8 @@ final class RecipesPresenter extends BackendPresenter
 				'slug' => $this->recipe->slug,
 				'minutes' => $this->recipe->preparation_minutes,
 				'servings' => $this->recipe->servings,
+				'kcal_override' => $this->recipe->kcal_override,
+				'nutrition_batch' => (bool) $this->recipe->nutrition_batch,
 				'difficulty' => $this->recipe->difficulty,
 				'categories' => array_column($this->categories->forRecipe((int) $this->recipe->id), 'id'),
 				'description' => $this->recipe->description_html ?? RecipeText::fromPlain($this->recipe->description),
@@ -237,6 +257,8 @@ final class RecipesPresenter extends BackendPresenter
 				'slug' => $slug,
 				'preparation_minutes' => $values['minutes'],
 				'servings' => $values['servings'],
+				'kcal_override' => $values['kcal_override'],
+				'nutrition_batch' => (int) $values['nutrition_batch'],
 				'difficulty' => $values['difficulty'],
 				'description' => $description,
 				'description_html' => $descriptionHtml,
@@ -323,20 +345,6 @@ final class RecipesPresenter extends BackendPresenter
 	private function units(): array
 	{
 		return $this->units ??= array_column($this->unitRepository->list(), null, 'code');
-	}
-
-
-	private function energySummary(): ?array
-	{
-		$total = 0.0;
-		$count = 0;
-		foreach ($this->ingredientRows as $item) {
-			if ($item->grams_per_unit !== null && $item->quantity !== null && $item->kcal_per_100g !== null) {
-				$total += (float) $item->quantity * (float) $item->grams_per_unit * (float) $item->kcal_per_100g / 100;
-				$count++;
-			}
-		}
-		return $count === 0 ? null : ['kcal' => round($total, 1), 'count' => $count, 'total' => count($this->ingredientRows)];
 	}
 
 

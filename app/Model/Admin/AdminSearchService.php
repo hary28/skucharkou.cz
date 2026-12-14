@@ -58,7 +58,7 @@ final class AdminSearchService
 			return [];
 		}
 		[$select, $where, $terms] = $parts;
-		$limit = min(51, max(1, $limit));
+		$limit = min(65, max(1, $limit));
 		$offset = max(0, $offset);
 		$rows = $this->database->fetchAll(
 			"$select WHERE $where ORDER BY LOCATE(?, title COLLATE utf8mb4_unicode_ci) = 1 DESC, title, id LIMIT $limit OFFSET $offset",

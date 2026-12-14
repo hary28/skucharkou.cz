@@ -3,4 +3,10 @@
 	<input class="form-control" type="search" name="q" value="{$query}" maxlength="120" placeholder="{$prompt}" aria-label="{$prompt}">
 	<button class="btn btn-outline-secondary" aria-label="Vyhledat">{include '@icon.latte', icon: 'search'}<span>Vyhledat</span></button>
 	<a n:if="$query !== ''" n:href="default, q: '', page: 1" class="btn btn-outline-secondary">Zrušit</a>
+	<label n:ifset="$sortOptions" class="list-sort">
+		Řadit podle
+		<select class="form-select" name="sort">
+			<option n:foreach="$sortOptions as $key => $label" value="{$key}" n:attr="selected: $sort === $key">{$label}</option>
+		</select>
+	</label>
 </form>

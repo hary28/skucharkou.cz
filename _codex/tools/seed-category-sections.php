@@ -88,7 +88,7 @@ $db->transaction(function () use ($db, $sections, $photos, $www, $links): void {
 				if (!hash_equals(hash_file('sha256', $file), hash_file('sha256', $www . $path))) {
 					throw new RuntimeException("Chyba při kopírování $path");
 				}
-				$db->query('UPDATE categories SET image_path = ? WHERE id = ?', $path, $id);
+				$db->query('UPDATE categories SET image_path = ? WHERE id = ?', PhotoStorageService::filename('categories', $id, $path), $id);
 			}
 		}
 	}

@@ -4,9 +4,159 @@
 	<a n:href="default">Zpět na články</a>
 {/block}
 
-{block content}
-	<section n:class="card, form-panel, $presenter->getAction() !== 'delete' ? article-form">
-		<p n:if="$presenter->getAction() === 'delete'">Článek bude trvale odstraněn. Propojený recept zůstane zachovaný.</p>
-		{control articleForm}
-	</section>
+{block pageActions}
+	<a n:if="$article && $presenter->getAction() !== 'delete'"
+		n:href=":Frontend:Article:detail, slug: $article['slug']"
+		class="btn btn-outline-secondary" title="Otevřít uloženou verzi v nové záložce" target="_blank" rel="noopener noreferrer">
+		{include '../@icon.latte', icon: 'eye'}
+		{$article['status'] === 'published' ? 'Zobrazit na webu' : 'Zobrazit náhled'}
+	</a>
 {/block}
+
+{block content}
+	{if $presenter->getAction() === 'delete'}
+		<section class="card form-panel">
+			<p>Článek a jeho vlastní obrázek budou trvale odstraněny. Doporučené recepty zůstanou zachované.</p>
+			{control articleForm}
+		</section>
+	{else}
+		<div class="recipe-editor-page">
+			<nav class="recipe-editor-nav" aria-label="Části článku">
+				<a href="#article-content">Obsah</a>
+				<a href="#article-image">Obrázek</a>
+				<a href="#article-seo">SEO a autor</a>
+				<a href="#article-recipes">Recepty</a>
+				<a href="#article-related">Články</a>
+			</nav>
+			<form n:name="articleForm" class="form-panel recipe-editor-form article-editor" data-user="{$user->id}" data-post-limit="{Nette\Forms\Helpers::iniGetSize('post_max_size')}">
+				<div class="alert alert-warning article-recovery" data-recovery hidden>
+					<span></span>
+					<button type="button" class="btn btn-primary" data-restore>Obnovit</button>
+					<button type="button" class="btn btn-outline-secondary" data-discard>Zahodit kopii</button>
+				</div>
+				{foreach $flashes as $flash}
+					<p n:if="$flash->type === 'recipe-saved'" class="alert alert-success admin-status-toast" data-recipe-save-status data-saved-draft="{$flash->draftKey ?? ''}" data-saved-token="{$flash->draftToken ?? ''}" role="status">{$flash->message}</p>
+				{/foreach}
+				<ul n:if="$form->getErrors()" class="alert alert-danger admin-validation-summary" role="alert">
+					<li n:foreach="$form->getErrors() as $error">{$error}</li>
+				</ul>
+				<section id="article-content" class="card recipe-editor-section">
+					<div class="card-body recipe-fields">
+						<div class="recipe-field recipe-field-name">
+							{label title /}
+							{input title}
+						</div>
+						<div class="recipe-field recipe-field-name">
+							{label slug /}
+							{input slug, placeholder: 'Vytvořit z nadpisu'}
+							<small class="description" data-article-path data-id="{$article['id'] ?? ''}">Prázdná adresa se vytvoří z nadpisu.</small>
+						</div>
+						<div class="recipe-field recipe-field-name">
+							{label tags /}
+							{input tags, placeholder: 'Např. pečení, tipy, chléb'}
+							<small class="description">Oddělte čárkami, nejvýše 20 štítků.</small>
+						</div>
+						<div class="recipe-field recipe-field-name">
+							{label publish_at /}
+							{input publish_at}
+							<small class="description">Pražský čas. Zaškrtnutím „Zveřejnit“ vydáte článek v zadaný čas nebo ihned.</small>
+						</div>
+						<div class="recipe-field recipe-field-wide">
+							{label perex_html /}
+							{input perex_html}
+						</div>
+						<div class="recipe-field recipe-field-wide article-body">
+							{label body_html /}
+							{input body_html}
+							<small class="description" data-inline-status role="status">Obrázek vložíte ikonou fotografie v liště editoru.</small>
+						</div>
+					</div>
+				</section>
+				<section id="article-image" class="card recipe-editor-section">
+					<h2 class="card-header">Obrázek článku</h2>
+					<div class="card-body article-image">
+						<img data-article-image src="{$basePath}/{($article['image_path'] ?? null) ? ($article['image_path']|imageGenerator:false, 600, 400) : 'assets/photo-placeholder.svg'}" alt="">
+						<div class="recipe-field">
+							{label photo /}
+							{input photo}
+							<small class="description">JPG, PNG nebo WebP do 5 MB. Bez vlastního obrázku se použije fotka prvního receptu, pokud je veřejný.</small>
+							{if !empty($article['image_path'])}{input remove_photo}{/if}
+							{label image_alt /}
+							{input image_alt, placeholder: 'Stručně popište, co je na obrázku'}
+						</div>
+					</div>
+				</section>
+				<section id="article-seo" class="card recipe-editor-section">
+					<h2 class="card-header">SEO, autor a sdílení</h2>
+					<div class="card-body recipe-fields">
+						<div class="recipe-field recipe-field-name">
+							{label author_name /}{input author_name}
+						</div>
+						<div class="recipe-field recipe-field-name">
+							{label author_url /}{input author_url, placeholder: 'https://…'}
+						</div>
+						<div class="recipe-field recipe-field-wide">
+							{label author_bio /}{input author_bio}
+							<small class="description">Vizitka se zobrazí pod článkem. Pro skrytí nechte všechna pole autora prázdná.</small>
+						</div>
+						<div class="recipe-field recipe-field-name">
+							{label seo_title /}{input seo_title, placeholder: 'Automaticky z nadpisu'}
+							<small class="description" data-count="seo_title"></small>
+							{label meta_description /}{input meta_description, placeholder: 'Automaticky z perexu nebo textu'}
+							<small class="description" data-count="meta_description"></small>
+							{label share_photo /}{input share_photo}
+							<small class="description">JPG, PNG nebo WebP do 5 MB. Střed obrázku ořízneme na 1200 × 630 px. Bez něj se použije obrázek článku.</small>
+							{if !empty($article['share_path'])}{input remove_share_photo}{/if}
+							{label share_alt /}{input share_alt}
+						</div>
+						<div class="recipe-field recipe-field-name seo-previews">
+							<strong>Google</strong>
+							<div class="seo-result">
+								<small data-search-url></small>
+								<b data-preview-title></b>
+								<span data-preview-description></span>
+							</div>
+							<strong>Sociální sítě</strong>
+							<div class="seo-result seo-social">
+								<img data-share-preview data-original="{if !empty($article['share_path'])}{$basePath}/{$article['share_path']}{/if}" data-default="{$basePath}/assets/frontend/top.jpg" alt="">
+								<small>www.skucharkou.cz</small>
+								<b data-preview-title></b>
+								<span data-preview-description></span>
+							</div>
+							<small class="description">Orientační náhledy. Vyhledávače a sítě mohou text upravit nebo zkrátit.</small>
+						</div>
+					</div>
+				</section>
+				{include 'selection.latte', section: 'article-recipes', field: $form['recipe_ids'], heading: 'Doporučené recepty',
+					hint: 'Pořadí upravíte přetažením nebo šipkami. Na webu se zobrazí jen publikované recepty.',
+					prompt: 'Vyberte recept nebo napište název…', searchUrl: $presenter->link('recipeSearch!')}
+				{include 'selection.latte', section: 'article-related', field: $form['related_ids'], heading: 'Související články',
+					hint: 'Bez ručního výběru se zobrazí až tři veřejné články se společnými štítky.',
+					prompt: 'Vyberte článek nebo napište nadpis…', searchUrl: $presenter->link('articleSearch!')}
+				<footer class="recipe-editor-actions">
+					<div class="recipe-publication-actions">{input published}</div>
+					<small data-autosave role="status">Rozpracované změny se ukládají v tomto prohlížeči.</small>
+					<div>
+						<a n:href="default" class="btn btn-outline-secondary">Zavřít</a>
+						{input save}
+					</div>
+				</footer>
+			</form>
+			<dialog class="article-insert" data-image-dialog aria-labelledby="insert-title">
+				<form method="dialog" class="form-panel">
+					<h2 id="insert-title">Vložit obrázek do textu</h2>
+					<label>Obrázek
+						<input type="file" class="form-control" accept="image/jpeg,image/png,image/webp" required>
+					</label>
+					<label>Alternativní text
+						<input type="text" class="form-control" maxlength="255" placeholder="Co je na obrázku?">
+					</label>
+					<p class="description" role="status">JPG, PNG nebo WebP do 5 MB.</p>
+					<div>
+						<button class="btn btn-outline-secondary" type="button" data-cancel>Zrušit</button>
+						<button class="btn btn-primary" type="submit">Vložit obrázek</button>
+					</div>
+				</form>
+			</dialog>
+		</div>
+	{/if}

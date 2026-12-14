@@ -25,13 +25,13 @@ final class RecipeGuideService
 
 	public function categories(): array
 	{
-		return $this->database->fetchAll(
+		return PhotoStorageService::expand('categories', $this->database->fetchAll(
 			'SELECT c.id, c.name, c.icon, c.image_path, COUNT(*) AS matches
 			 FROM categories c JOIN recipe_categories rc ON rc.category_id = c.id
 			 JOIN recipes r ON r.id = rc.recipe_id
 			 WHERE r.is_published = 1 AND (c.icon IS NOT NULL OR (c.section_code IN (\'main\', \'meal\') AND c.parent_id IS NULL))
 			 GROUP BY c.id ORDER BY c.icon IS NULL, c.icon, c.sort_order, c.id',
-		);
+		));
 	}
 
 
@@ -62,13 +62,13 @@ final class RecipeGuideService
 	public function ingredients(int $category, int $minutes): array
 	{
 		[$filter, $params] = $this->filter($category, $minutes);
-		return $this->database->fetchAll(
+		return PhotoStorageService::expand('ingredients', $this->database->fetchAll(
 			"SELECT i.id, i.name, i.image_path, COUNT(DISTINCT r.id) AS matches
 			 FROM recipes r JOIN recipe_ingredients ri ON ri.recipe_id = r.id
 			 JOIN ingredients i ON i.id = ri.ingredient_id AND i.is_approved = 1
 			 WHERE $filter GROUP BY i.id ORDER BY matches DESC, i.name, i.id LIMIT 8",
 			...$params,
-		);
+		));
 	}
 
 
@@ -80,11 +80,11 @@ final class RecipeGuideService
 			$params[] = $food;
 		}
 		// Keep the shuffled order stable while paging through the same selection.
-		return $this->database->fetchAll(
-			"SELECT r.slug, r.title, r.description, r.preparation_minutes, r.difficulty, r.image_path, r.ingredients
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll(
+			"SELECT r.id, r.slug, r.title, r.description, r.preparation_minutes, r.difficulty, r.image_path, r.ingredients
 			 FROM recipes r WHERE $filter ORDER BY CRC32(CONCAT(?, ':', r.id)), r.id LIMIT ? OFFSET ?",
 			...array_merge($params, [$seed, $limit, $offset]),
-		);
+		));
 	}
 
 

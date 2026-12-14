@@ -1,0 +1,15 @@
+<button type="button" class="recipe-print" data-recipe-print hidden>
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>
+	</svg>
+	Vytisknout
+</button>
+<button n:if="!$preview" type="button" class="recipe-share" data-recipe-share hidden>
+	<svg viewBox="0 0 24 24" aria-hidden="true">
+		<circle cx="18" cy="5" r="3"/>
+		<circle cx="6" cy="12" r="3"/>
+		<circle cx="18" cy="19" r="3"/>
+		<path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>
+	</svg>
+	<span aria-live="polite">Sdílet</span>
+</button>

@@ -89,16 +89,18 @@ final class RecipePresenter extends SessionPresenter
 		$id = (int) $recipe->id;
 		$this->template->recipe = $recipe;
 		$this->template->recipeCategories = $this->categories->forRecipe($id);
-		$this->template->viewCount = !$preview && $this->getHttpRequest()->isMethod('GET')
-			? $this->recipes->recordView($id)
-			: (int) $recipe->view_count;
+		if (!$preview && $this->getHttpRequest()->isMethod('GET')) {
+			$this->recipes->recordView($id);
+		}
 		$this->template->difficultyLabel = RecipeDifficulty::labels()[$recipe->difficulty ?? ''] ?? null;
 		$this->template->photos = $this->recipes->photos($id);
+		$this->template->nutrition = $this->recipes->nutrition($id);
 		$this->template->ingredients = array_map(static function ($ingredient): array {
 			$quantity = $ingredient->quantity === null
 				? ''
 				: rtrim(rtrim(number_format((float) $ingredient->quantity, 3, ',', ''), '0'), ',');
-			return ['name' => $ingredient->name, 'amount' => trim($quantity . ' ' . ($ingredient->unit ?? ''))];
+			return ['name' => $ingredient->name, 'quantity' => $ingredient->quantity, 'unit' => $ingredient->unit,
+				'amount' => trim($quantity . ' ' . ($ingredient->unit ?? ''))];
 		}, $this->recipes->ingredients($id));
 		$this->template->descriptionHtml = $recipe->description_html === null
 			? RecipeText::fromPlain($recipe->description)

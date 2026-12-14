@@ -4,11 +4,11 @@
 }
 
 @media print {
-	html:has(.recipe-detail) {
+	html:has(.recipe-detail, .article-detail) {
 		overflow: visible;
 		scrollbar-gutter: auto;
 	}
-	body:has(.recipe-detail) {
+	body:has(.recipe-detail, .article-detail) {
 		page: recipe;
 		width: auto;
 		margin: 0;
@@ -17,13 +17,13 @@
 		font-size: 11pt;
 		line-height: 1.45;
 
-		> :not(.recipe-detail) {
+		> :not(.recipe-detail, .article-detail) {
 			display: none !important;
 		}
 	}
-	.recipe-detail {
+	.recipe-detail, .article-detail {
 		.recipe-zoom .round, .recipe-actions, .recipe-thumbnails, .recipe-category-links,
-		.recipe-facts .recipe-views, .recipe-ingredient input {
+		.recipe-ingredient input {
 			display: none;
 		}
 		.recipe-print-brand {
@@ -68,7 +68,7 @@
 		.recipe-zoom {
 			display: contents;
 		}
-		.recipe-cover {
+		.recipe-cover, .article-cover {
 			position: absolute;
 			top: 0;
 			right: 0;
@@ -98,6 +98,8 @@
 		h3 {
 			font-size: 14pt;
 		}
+		.recipe-dose-toggle:not([hidden]), .recipe-dose:not([hidden]) { display: none; }
+		[data-dose-print] { display: inline; }
 		.recipe-ingredients ul {
 			columns: 2;
 			column-gap: 10mm;
@@ -145,6 +147,26 @@
 					background: none;
 					font-size: 10pt;
 				}
+			}
+		}
+	}
+	.article-detail {
+		.article-related, .article-recommendations, .recipe-facts a { display: none; }
+		.article-layout {
+			display: block;
+			max-width: none;
+			margin-top: 6mm;
+		}
+		.article-text {
+			font-size: 11pt;
+			line-height: 1.5;
+			orphans: 3;
+			widows: 3;
+
+			img {
+				max-height: 105mm;
+				object-fit: contain;
+				break-inside: avoid;
 			}
 		}
 	}

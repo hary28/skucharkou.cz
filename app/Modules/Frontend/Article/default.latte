@@ -1,11 +1,22 @@
 {block content}
-	<main id="content" tabindex="-1" class="catalog article-page">
-		<h1>Články o vaření</h1>
-		<a n:foreach="$articles as $item" class="story" n:href="detail, slug: App\Model\Recipe\ArticleRepository::slug($item->title), id: $item->id">
-			<img n:if="$item->image_path" src="{$basePath}/{$item->image_path|imageGenerator:true, 100, 100}" alt="" loading="lazy">
-			{$item->title}
-			<svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
-		</a>
+	<main id="content" tabindex="-1" class="catalog category-page article-list">
+		{include '../Catalog/hero.latte', heading: 'Články o vaření'}
+		<nav n:if="$tags" class="article-tags" aria-label="Filtrovat podle štítku">
+			<a n:href="default" n:attr="aria-current: $tag === '' ? 'page' : null">Všechny</a>
+			<a n:foreach="$tags as $key => $label" n:href="default, tag: $key" n:attr="aria-current: $tag === (string) $key ? 'page' : null">{$label}</a>
+		</nav>
+		<div n:if="$articles" class="grid article-grid" data-article-list>
+			<article n:foreach="$articles as $item" n:class="card, !$item->image_path ? story-paper">
+				<a class="open story" n:href="detail, slug: App\Model\Recipe\ArticleRepository::slug($item->title, $item->slug)">
+					<img n:if="$item->image_path" src="{$basePath}/{$item->image_path|imageGenerator:true, 800, 500}" width="800" height="500" alt="" loading="{$iterator->first ? 'eager' : 'lazy'}">
+					<time n:if="$item->publish_at" datetime="{App\Model\Recipe\ArticleRepository::localDate($item->publish_at)->format('Y-m-d')}">{App\Model\Recipe\ArticleRepository::localDate($item->publish_at)->format('j. n. Y')}</time>
+					<h2>{$item->title}</h2>
+					{var $perex = App\Model\Recipe\RecipeText::toPlain($item->perex_html ?? '')}
+					<p n:if="$perex !== ''" class="story-intro">{$perex|truncate:180}</p>
+					<span class="story-more">Číst článek <svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg></span>
+				</a>
+			</article>
+		</div>
 		<p n:if="!$articles">Zatím tu nejsou žádné články.</p>
 		{include '../_Components/pagination.latte'}
 	</main>

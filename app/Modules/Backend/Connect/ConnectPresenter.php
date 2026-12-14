@@ -6,6 +6,7 @@ use App\Model\Recipe\McpOAuthService as OAuth;
 use App\Presentation\Backend\AdminForm;
 use App\Presentation\Backend\BackendPresenter;
 use Nette\Application\UI\Form;
+use Nette\Security\SimpleIdentity;
 
 
 final class ConnectPresenter extends BackendPresenter
@@ -32,9 +33,10 @@ final class ConnectPresenter extends BackendPresenter
 
 	public function actionApprove(string $connect): void
 	{
-		if (!preg_match('~^[0-9a-f]{48}$~D', $connect) || !$this->getSession('mcpOAuth')->get($connect)) {
+		if (!preg_match('~^[0-9a-f]{48}$~D', $connect) || !($pending = $this->getSession('mcpOAuth')->get($connect))) {
 			$this->error('Žádost vypršela. Spusťte připojení znovu v ChatGPT.', 400);
 		}
+		$this->template->scopes = explode(' ', $pending['scope']);
 	}
 
 
@@ -53,11 +55,11 @@ final class ConnectPresenter extends BackendPresenter
 			$session->remove($key);
 			$params = ['iss' => OAuth::Issuer, 'state' => $pending['state']];
 			if ($form['allow']->isSubmittedBy()) {
-				$params['code'] = $this->oauth->approve(
-					$pending,
-					(int) $this->getUser()->getId(),
-					(int) $this->getUser()->getIdentity()->sessionVersion,
-				);
+				$identity = $this->getUser()->getIdentity();
+				if (!$identity instanceof SimpleIdentity || !isset($identity->sessionVersion)) {
+					$this->error('Platnost přihlášení vypršela.', 403);
+				}
+				$params['code'] = $this->oauth->approve($pending, (int) $identity->getId(), (int) $identity->sessionVersion);
 			} else {
 				$params['error'] = 'access_denied';
 			}

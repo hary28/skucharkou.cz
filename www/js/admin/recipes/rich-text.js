@@ -1,7 +1,7 @@
-function createRecipeRichEditor(container, html, label, compact = false) {
+function createRecipeRichEditor(container, html, label, compact = false, images = false) {
 	const editor = new Quill(container, {
 		theme: 'snow',
-		formats: ['bold', 'italic', 'underline', 'strike', 'header', 'list'],
+		formats: ['bold', 'italic', 'underline', 'strike', 'header', 'list', ...(images ? ['image'] : [])],
 		modules: {
 			toolbar: compact
 				? [['bold', 'italic'], ['clean']]
@@ -9,7 +9,7 @@ function createRecipeRichEditor(container, html, label, compact = false) {
 						[{ header: [2, 3, false] }],
 						['bold', 'italic', 'underline', 'strike'],
 						[{ list: 'ordered' }, { list: 'bullet' }],
-						['clean'],
+						[...(images ? ['image'] : []), 'clean'],
 					],
 			history: { userOnly: true },
 		},
@@ -30,6 +30,7 @@ function createRecipeRichEditor(container, html, label, compact = false) {
 		'.ql-strike': 'Přeškrtnutí',
 		'.ql-list[value="ordered"]': 'Číslování',
 		'.ql-list[value="bullet"]': 'Odrážky',
+		'.ql-image': 'Vložit obrázek',
 		'.ql-clean': 'Zrušit formátování',
 	};
 	for (const [selector, label] of Object.entries(labels)) {
@@ -58,7 +59,10 @@ if (typeof Quill === 'function') {
 			container,
 			textarea.dataset.richHtml,
 			label?.textContent.trim() || 'Formátovaný text',
+			false,
+			textarea.name === 'body_html' && textarea.form.matches('.article-editor'),
 		);
+		if (textarea.form.matches('.article-editor')) textarea.richEditor = editor;
 		if (textarea.getAttribute('aria-invalid') === 'true') editor.root.setAttribute('aria-invalid', 'true');
 		label?.addEventListener('click', (event) => {
 			event.preventDefault();
@@ -66,7 +70,10 @@ if (typeof Quill === 'function') {
 		});
 
 		const sync = () => {
-			textarea.value = recipeRichHtml(editor);
+			const value = recipeRichHtml(editor);
+			if (textarea.value === value) return;
+			textarea.value = value;
+			if (textarea.richEditor) textarea.dispatchEvent(new Event('input', { bubbles: true }));
 		};
 		editor.on('text-change', sync);
 		textarea.form.addEventListener('submit', sync);

@@ -23,14 +23,14 @@ final class IngredientMergeService
 		}
 
 		return $this->db->transaction(function () use ($sourceId, $targetId, $dryRun): array {
-			$rows = array_column($this->db->fetchAll(
+			$rows = array_column(PhotoStorageService::expand('ingredients', $this->db->fetchAll(
 				'SELECT * FROM ingredients WHERE id IN (?) ORDER BY id FOR UPDATE', [$sourceId, $targetId],
-			), null, 'id');
+			)), null, 'id');
 			$source = $rows[$sourceId] ?? throw new \DomainException('Zdrojová surovina neexistuje.');
 			$target = $rows[$targetId] ?? throw new \DomainException('Cílová surovina neexistuje.');
 			$fill = [];
 			if (!$target->image_path && $source->image_path) {
-				$fill['image_path'] = $source->image_path;
+				$fill['image_path'] = PhotoStorageService::filename('ingredients', $targetId, $source->image_path);
 			}
 			if ($target->kcal_per_100g === null && $source->kcal_per_100g !== null) {
 				$fill['kcal_per_100g'] = $source->kcal_per_100g;

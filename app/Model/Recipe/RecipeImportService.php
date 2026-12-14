@@ -93,11 +93,11 @@ final class RecipeImportService
 			array_push($params, $term, $term);
 		}
 		$params[] = $limit + 1;
-		$items = $this->db->fetchAll(
+		$items = PhotoStorageService::expand('recipes', $this->db->fetchAll(
 			'SELECT r.id, r.title, r.slug, r.preparation_minutes AS minutes, r.servings, r.difficulty, r.image_path
 			 FROM recipes r WHERE ' . implode(' AND ', $where) . ' ORDER BY r.id LIMIT ?',
 			...$params,
-		);
+		));
 		$more = count($items) > $limit;
 		if ($more) {
 			array_pop($items);
@@ -129,6 +129,7 @@ final class RecipeImportService
 			'difficulty' => $row->difficulty,
 			'description' => $row->description_html ?? RecipeText::fromPlain($row->description),
 			'instructions' => RecipeProcedure::fromRecipe($row->instructions, $row->instructions_html),
+			'nutrition' => $this->recipes->nutrition($id),
 			'ingredients' => array_map(static fn($item) => [
 				'name' => $item->name,
 				'unit' => $item->unit,
@@ -168,9 +169,9 @@ final class RecipeImportService
 			array_push($params, $term, $term);
 		}
 		$params[] = $limit + 1;
-		$items = $this->db->fetchAll(
+		$items = PhotoStorageService::expand('ingredients', $this->db->fetchAll(
 			'SELECT * FROM ingredients WHERE ' . implode(' AND ', $where) . ' ORDER BY id LIMIT ?', ...$params,
-		);
+		));
 		$more = count($items) > $limit;
 		if ($more) {
 			array_pop($items);
@@ -195,6 +196,11 @@ final class RecipeImportService
 			'name' => $row->name,
 			'kcal_per_100g' => $row->kcal_per_100g === null ? null : (float) $row->kcal_per_100g,
 			'nutrition_source' => $row->nutrition_source,
+			'macro_source' => $row->macro_source,
+			'protein_per_100g' => $row->protein_per_100g === null ? null : (float) $row->protein_per_100g,
+			'fat_per_100g' => $row->fat_per_100g === null ? null : (float) $row->fat_per_100g,
+			'carbs_per_100g' => $row->carbs_per_100g === null ? null : (float) $row->carbs_per_100g,
+			'fiber_per_100g' => $row->fiber_per_100g === null ? null : (float) $row->fiber_per_100g,
 			'image_path' => $row->image_path,
 			'approved' => (bool) $row->is_approved,
 		];
@@ -226,7 +232,19 @@ final class RecipeImportService
 
 	private function ingredientFields(array $data): array
 	{
-		$this->fields($data, ['name', 'kcal_per_100g', 'nutrition_source']);
+		$this->fields($data, ['name', 'kcal_per_100g', 'nutrition_source', 'macro_source',
+			'protein_per_100g', 'fat_per_100g', 'carbs_per_100g', 'fiber_per_100g']);
+		if (array_key_exists('macro_source', $data)) {
+			$data['macro_source'] = $this->text($data['macro_source'], 255);
+		}
+		foreach (['protein_per_100g', 'fat_per_100g', 'carbs_per_100g', 'fiber_per_100g'] as $key) {
+			if (array_key_exists($key, $data)) {
+				$value = $data[$key];
+				if ((!is_int($value) && !is_float($value)) || $value < 0 || $value > 100 || round($value, 2) != $value) {
+					throw new \InvalidArgumentException('Zkontrolujte hodnotu živiny na 100 g.');
+				}
+			}
+		}
 		if (array_key_exists('name', $data)) {
 			$data['name'] = $this->text($data['name'], 200);
 			if ($data['name'] === '') {
@@ -263,10 +281,10 @@ final class RecipeImportService
 				'is_approved' => 0,
 				'kcal_per_100g' => $energy,
 				'nutrition_source' => $data['nutrition_source'],
-			]);
+			] + $data);
 			$id = (int) $this->db->getInsertId();
 			if ($path = $store('ingredients', $id, $name)) {
-				$this->db->query('UPDATE ingredients SET image_path = ? WHERE id = ?', $path, $id);
+				$this->db->query('UPDATE ingredients SET image_path = ? WHERE id = ?', PhotoStorageService::filename('ingredients', $id, $path), $id);
 			}
 			return ['id' => $id, 'name' => $name, 'image_path' => $path, 'approved' => false];
 		});

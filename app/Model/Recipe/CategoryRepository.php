@@ -25,13 +25,13 @@ final class CategoryRepository
 			? ' WHERE EXISTS (SELECT 1 FROM recipe_categories rc JOIN recipes r ON r.id = rc.recipe_id
 				WHERE rc.category_id = c.id AND r.is_published = 1)'
 			: '';
-		return $this->database->fetchAll(
+		return PhotoStorageService::expand('categories', $this->database->fetchAll(
 			'SELECT c.id, c.name, c.slug, c.icon, c.image_path, c.parent_id, c.section_code, s.name AS section_name
 			 FROM categories c LEFT JOIN category_sections s ON s.code = c.section_code
 			 LEFT JOIN categories parent ON parent.id = c.parent_id' . $filter . '
 			 ORDER BY s.sort_order, COALESCE(parent.sort_order, c.sort_order), COALESCE(c.parent_id, c.id),
 			 c.parent_id IS NOT NULL, c.sort_order, c.id',
-		);
+		));
 	}
 
 
@@ -47,24 +47,24 @@ final class CategoryRepository
 
 	public function menuGroups(): array
 	{
-		return self::grouped($this->database->fetchAll(
+		return self::grouped(PhotoStorageService::expand('categories', $this->database->fetchAll(
 			'SELECT c.id, c.name, c.slug, c.icon, c.image_path, c.section_code, s.name AS section_name, s.tab_label
 			 FROM categories c JOIN category_sections s ON s.code = c.section_code
 			 WHERE c.parent_id IS NULL ORDER BY s.sort_order, c.sort_order, c.id',
-		));
+		)));
 	}
 
 
 	public function featured(): array
 	{
-		return $this->database->fetchAll('SELECT id, name, slug, icon, image_path FROM categories
-			WHERE icon IS NOT NULL ORDER BY icon, id LIMIT 8');
+		return PhotoStorageService::expand('categories', $this->database->fetchAll('SELECT id, name, slug, icon, image_path FROM categories
+			WHERE icon IS NOT NULL ORDER BY icon, id LIMIT 8'));
 	}
 
 
 	public function find(int $id): ?Row
 	{
-		return $this->database->fetch('SELECT * FROM categories WHERE id = ?', $id);
+		return PhotoStorageService::expand('categories', $this->database->fetch('SELECT * FROM categories WHERE id = ?', $id));
 	}
 
 
@@ -79,7 +79,7 @@ final class CategoryRepository
 
 	public function findBySlug(string $slug): ?Row
 	{
-		return $this->database->fetch('SELECT * FROM categories WHERE slug = ?', $slug);
+		return PhotoStorageService::expand('categories', $this->database->fetch('SELECT * FROM categories WHERE slug = ?', $slug));
 	}
 
 
@@ -106,7 +106,7 @@ final class CategoryRepository
 				$this->database->query('UPDATE categories SET ? WHERE id = ?', $fields, $id);
 			}
 			if ($storePhoto !== null) {
-				$this->database->query('UPDATE categories SET image_path = ? WHERE id = ?', $storePhoto($id), $id);
+				$this->database->query('UPDATE categories SET image_path = ? WHERE id = ?', PhotoStorageService::filename('categories', $id, $storePhoto($id)), $id);
 			}
 			return $storePhoto !== null || array_key_exists('image_path', $fields) ? $previous : null;
 		});
@@ -128,7 +128,7 @@ final class CategoryRepository
 
 	private function lock(int $id): Row
 	{
-		return $this->database->fetch('SELECT image_path, parent_id, section_code FROM categories WHERE id = ? FOR UPDATE', $id)
+		return PhotoStorageService::expand('categories', $this->database->fetch('SELECT id, image_path, parent_id, section_code FROM categories WHERE id = ? FOR UPDATE', $id))
 			?? throw new \DomainException('Kategorie už neexistuje.');
 	}
 }

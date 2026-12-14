@@ -1,0 +1,10 @@
+<a n:foreach="$articles as $item" class="story" n:href="detail, slug: App\Model\Recipe\ArticleRepository::slug($item->title, $item->slug)">
+	<img n:if="$item->image_path" src="{$basePath}/{$item->image_path|imageGenerator:true, 100, 100}" alt="" loading="lazy">
+	<span>
+		<time n:if="$item->publish_at" datetime="{App\Model\Recipe\ArticleRepository::localDate($item->publish_at)->format('Y-m-d')}">{App\Model\Recipe\ArticleRepository::localDate($item->publish_at)->format('j. n. Y')}</time>
+		{$item->title}
+		{var $perex = App\Model\Recipe\RecipeText::toPlain($item->perex_html ?? '')}
+		<span n:if="$perex !== ''" class="story-intro">{$perex|truncate:180}</span>
+	</span>
+	<svg class="ui-icon" aria-hidden="true"><use href="{('right')|svg}"></use></svg>
+</a>

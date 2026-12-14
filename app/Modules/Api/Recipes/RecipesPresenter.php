@@ -2,6 +2,7 @@
 
 namespace App\Presentation\Api\Recipes;
 
+use App\Model\Recipe\ArticleManagementService;
 use App\Model\Recipe\McpOAuthService as OAuth;
 use App\Model\Recipe\RecipeImportService;
 use Nette\Application\BadRequestException;
@@ -11,7 +12,6 @@ use Nette\Application\Response;
 use Nette\Application\Responses\TextResponse;
 use Nette\Application\Responses\JsonResponse;
 use Nette\Database\UniqueConstraintViolationException;
-use Nette\Http\FileUpload;
 use Nette\Http\IRequest;
 use Nette\Http\IResponse;
 use Tracy\Debugger;
@@ -23,6 +23,7 @@ final class RecipesPresenter implements IPresenter
 		private readonly IRequest $http,
 		private readonly IResponse $response,
 		private readonly RecipeImportService $service,
+		private readonly ArticleManagementService $articles,
 		private readonly OAuth $oauth,
 	) {
 	}
@@ -33,9 +34,9 @@ final class RecipesPresenter implements IPresenter
 		$this->response->setHeader('Cache-Control', 'no-store');
 		try {
 			$action = $request->getParameter('action');
-			$this->authenticate($action === 'mcp');
+			$scopes = $this->authenticate($action === 'mcp');
 			if ($action === 'mcp') {
-				return $this->mcp();
+				return $this->mcp($scopes);
 			}
 			$method = $this->http->getMethod();
 			$allowed = match ($action) {
@@ -82,7 +83,7 @@ final class RecipesPresenter implements IPresenter
 	}
 
 
-	private function mcp(): Response
+	private function mcp(array $scopes): Response
 	{
 		$this->response->setHeader('X-Content-Type-Options', 'nosniff');
 		$origin = $this->http->getHeader('Origin');
@@ -110,7 +111,7 @@ final class RecipesPresenter implements IPresenter
 			$this->response->setCode(400);
 			return new JsonResponse(RecipeMcpServer::error(null, -32700, 'Invalid JSON'));
 		}
-		$result = (new RecipeMcpServer($this->service))->handle($message);
+		$result = (new RecipeMcpServer($this->service, $this->articles, $scopes))->handle($message);
 		if ($result === null) {
 			$this->response->setCode(202);
 			$this->response->setContentType('application/json');
@@ -120,22 +121,22 @@ final class RecipesPresenter implements IPresenter
 	}
 
 
-	private function authenticate(bool $mcp): void
+	private function authenticate(bool $mcp): array
 	{
 		$file = dirname(__DIR__, 4) . '/config/recipe-api.key';
 		$key = getenv('RECIPE_API_TOKEN') ?: (is_file($file) ? trim(file_get_contents($file)) : '');
 		$header = $this->http->getHeader('Authorization') ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
 		if (strlen($key) >= 32 && hash_equals('Bearer ' . $key, $header)) {
-			return;
+			return OAuth::ContentScopes;
 		}
-		if ($mcp && preg_match('~^Bearer ([A-Za-z0-9_-]{43})$~iD', $header, $match) && $this->oauth->accepts($match[1])) {
-			return;
+		if ($mcp && preg_match('~^Bearer ([A-Za-z0-9_-]{43})$~iD', $header, $match) && ($scopes = $this->oauth->accessScopes($match[1]))) {
+			return $scopes;
 		}
 		if (!$mcp && strlen($key) < 32) {
 			throw new BadRequestException('API není nakonfigurováno.', 503);
 		}
 		$this->response->setHeader('WWW-Authenticate', $mcp
-			? 'Bearer resource_metadata="' . OAuth::Issuer . '/.well-known/oauth-protected-resource/api/mcp", scope="recipes"'
+			? 'Bearer resource_metadata="' . OAuth::Issuer . '/.well-known/oauth-protected-resource/api/mcp", scope="' . implode(' ', OAuth::ContentScopes) . '"'
 			: 'Bearer');
 		throw new BadRequestException('Chybí platný přístupový klíč.', 401);
 	}
@@ -164,7 +165,7 @@ final class RecipesPresenter implements IPresenter
 			if (array_diff(array_keys($this->http->getFiles()), ['photo']) || array_diff(array_keys($this->http->getPost()), ['data'])) {
 				throw new BadRequestException('Povolená pole jsou data a photo.', 400);
 			}
-			if ($photo !== null && (!$photo instanceof FileUpload || !$photo->isOk() || $photo->getSize() > 5 * 1024 * 1024
+			if ($photo !== null && (!$photo->isOk() || $photo->getSize() > 5 * 1024 * 1024
 				|| !in_array($photo->getContentType(), ['image/jpeg', 'image/png', 'image/webp'], true))) {
 				throw new BadRequestException('Vyberte JPG, PNG nebo WebP do 5 MB.', 422);
 			}

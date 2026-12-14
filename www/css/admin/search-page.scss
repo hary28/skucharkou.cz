@@ -86,11 +86,24 @@
 	padding: 0.7rem 0;
 	border-bottom: 1px solid var(--line);
 
-	.form-control { max-width: 26rem; }
+	.form-control { max-width: 26rem; min-width: 0; }
+	.list-sort {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-inline-start: auto;
+		white-space: nowrap;
+		color: var(--muted);
+	}
+	.form-select { width: auto; }
 }
 @media (max-width: 40rem) {
 	.list-search {
+		flex-wrap: wrap;
 		gap: 0.35rem;
+		.form-control { flex: 1 1 0; max-width: none; }
+		.list-sort { flex-basis: 100%; }
+		.form-select { flex: 1; min-width: 0; }
 		.btn { padding-inline: 0.65rem; }
 		button span { display: none; }
 	}

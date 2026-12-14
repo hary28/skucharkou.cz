@@ -5,14 +5,30 @@
 {/block}
 
 {block content}
+	<nav class="list-filters" aria-label="Řadit články">
+		<a n:foreach="['newest' => 'Nejnovější', 'views' => 'Nejčtenější celkem', 'recent' => 'Nejčtenější za 30 dní'] as $key => $label"
+			n:href="default, sort: $key" n:attr="aria-current: $sort === $key ? 'page' : null">{$label}</a>
+	</nav>
 	<section class="card">
 		<ul class="accounts" role="list">
 			<li n:foreach="$articles as $article" class="account">
-				<div class="account-details">
-					<h2><a n:href="edit, id: $article->id">{$article->title}</a></h2>
+				<div class="recipe-summary">
+					{include '../@thumbnail.latte', path: $article->image_path}
+					<div class="account-details">
+						<h2><a n:href="edit, id: $article->id">{$article->title}</a></h2>
+						<p class="recipe-list-meta">
+							<span title="Počet zobrazení">{include '../@icon.latte', icon: 'eye'} {$article->view_count|number:0, ',', ' '} celkem</span>
+							<span>{$article->recent_views|number:0, ',', ' '} za 30 dní</span>
+							<span n:if="$article->publish_at">{App\Model\Recipe\ArticleRepository::localDate($article->publish_at)->format('j. n. Y H:i')}</span>
+						</p>
+					</div>
 				</div>
-				<span n:class="badge, status, $article->is_published ? active">{$article->is_published ? 'Publikováno' : 'Koncept'}</span>
+				<span n:class="badge, status, $article->visible ? active">{$article->visible ? 'Publikováno' : ($article->is_published ? 'Naplánováno' : 'Koncept')}</span>
 				<div class="account-actions">
+					<a n:href=":Frontend:Article:detail, slug: App\Model\Recipe\ArticleRepository::slug($article->title, $article->slug)"
+						class="btn icon-button" title="Zobrazit náhled" aria-label="Zobrazit náhled {$article->title}" target="_blank" rel="noopener noreferrer">
+						{include '../@icon.latte', icon: 'eye'}
+					</a>
 					<a n:href="edit, id: $article->id" class="btn icon-button" title="Upravit" aria-label="Upravit článek {$article->title}">
 						{include '../@icon.latte', icon: 'edit'}
 					</a>

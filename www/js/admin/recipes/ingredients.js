@@ -1,6 +1,7 @@
 (() => {
 	const data = document.querySelector('#recipe-ingredients-data');
 	const editor = document.querySelector('#recipe-ingredient-editor');
+	if (!data || !editor) return;
 	const rows = editor.querySelector('[data-ingredient-rows]');
 	const template = editor.querySelector('[data-ingredient-row]');
 

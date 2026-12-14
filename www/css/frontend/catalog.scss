@@ -112,15 +112,20 @@
 		text-transform: uppercase;
 	}
 	@media (max-width: 700px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 12px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: clamp(6px, 2vw, 12px);
 
+		img {
+			width: clamp(48px, 14vw, 64px);
+			height: clamp(48px, 14vw, 64px);
+		}
 		a {
 			flex-direction: column;
 			text-align: center;
-			padding: 16px 10px;
-			gap: 10px;
-			font-size: 15px;
+			padding: 12px 4px;
+			gap: 7px;
+			font-size: clamp(12px, 3.4vw, 15px);
+			hyphens: auto;
 
 			.ui-icon {
 				display: none;
@@ -205,6 +210,25 @@
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
 	margin-bottom: 30px;
 
+	@media (max-width: 700px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin-bottom: 18px;
+
+		a {
+			min-height: 48px;
+			padding: 7px 8px;
+			gap: 7px;
+			border-radius: 13px;
+			font-size: clamp(12px, 3.4vw, 14px);
+			line-height: 1.25;
+			hyphens: auto;
+		}
+		img {
+			width: clamp(30px, 9vw, 40px);
+			height: clamp(30px, 9vw, 40px);
+		}
+	}
 	.foodIcon {
 		object-fit: contain;
 		border-radius: 0;

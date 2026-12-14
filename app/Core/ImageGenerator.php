@@ -21,7 +21,7 @@ final class ImageGenerator
 		if (!$path) {
 			return null;
 		}
-		if (!preg_match('~^data/(?:recipes|ingredients|categories)/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:webp|jpe?g|png)$~iD', $path)
+		if (!preg_match('~^data/(?:recipes|ingredients|categories|articles|article-inline)/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+\.(?:webp|jpe?g|png)$~iD', $path)
 			|| min($width, $height) < 1 || max($width, $height) > 2048
 		) {
 			return self::Placeholder;
@@ -94,7 +94,7 @@ final class ImageGenerator
 	public static function isStoredPhoto(string $path): bool
 	{
 		return (bool) preg_match(
-			'~^data/(?:recipes|ingredients|categories)/(?:[0-9]+/[1-9][0-9]*/)?'
+			'~^data/(?:recipes|ingredients|categories|articles|article-inline)/(?:[0-9]+/[1-9][0-9]*/)?'
 			. '(?:[a-f0-9]{32}\.(?:jpg|webp)|[a-z0-9][a-z0-9-]{0,79}-[a-f0-9]{12}\.webp)$~D',
 			$path,
 		);

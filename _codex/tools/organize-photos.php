@@ -22,7 +22,7 @@ foreach (['recipes' => 'id', 'recipe_photos' => 'recipe_id', 'ingredients' => 'i
 	$collection = $table === 'ingredients' ? 'ingredients' : 'recipes';
 	$rows = $db->fetchAll("SELECT id, $owner AS owner_id, image_path FROM $table WHERE image_path <> ''");
 	foreach ($rows as $row) {
-		$source = $row->image_path;
+		$source = PhotoStorageService::path($collection, (int) $row->owner_id, $row->image_path);
 		$directory = PhotoStorageService::directory($collection, (int) $row->owner_id);
 		if (dirname($source) === $directory) {
 			continue;
@@ -46,7 +46,7 @@ foreach (['recipes' => 'id', 'recipe_photos' => 'recipe_id', 'ingredients' => 'i
 		if (!hash_equals(hash_file('sha256', $root . $source), hash_file('sha256', $root . $target))) {
 			throw new RuntimeException("Copy mismatch: $target");
 		}
-		$changes[] = [$table, $row->id, $source, $target];
+		$changes[] = [$table, $row->id, $row->image_path, PhotoStorageService::filename($collection, (int) $row->owner_id, $target)];
 	}
 }
 

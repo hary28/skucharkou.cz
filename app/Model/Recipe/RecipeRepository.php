@@ -31,11 +31,11 @@ final class RecipeRepository
 
 	public function latestPage(int $limit, int $offset): array
 	{
-		return $this->database->fetchAll(
-			'SELECT title, slug, image_path, preparation_minutes, difficulty FROM recipes
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll(
+			'SELECT id, title, slug, image_path, preparation_minutes, difficulty FROM recipes
 			 WHERE is_published = 1 ORDER BY id DESC LIMIT ? OFFSET ?',
 			$limit, $offset,
-		);
+		));
 	}
 
 
@@ -50,11 +50,11 @@ final class RecipeRepository
 
 	public function catalogPage(?int $categoryId, ?int $ingredientId, int $limit, int $offset): array
 	{
-		return $this->database->fetchAll(
-			'SELECT r.title, r.slug, r.image_path, r.preparation_minutes, r.difficulty FROM recipes r
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll(
+			'SELECT r.id, r.title, r.slug, r.image_path, r.preparation_minutes, r.difficulty FROM recipes r
 			 WHERE r.is_published = 1 AND ' . $this->catalogFilter($categoryId) . ' ORDER BY r.id DESC LIMIT ? OFFSET ?',
 			$categoryId ?? $ingredientId, $limit, $offset,
-		);
+		));
 	}
 
 
@@ -81,7 +81,7 @@ final class RecipeRepository
 
 
 	/** @return list<Row> */
-	public function page(int $limit, int $offset, string $filter = 'total', string $query = ''): array
+	public function page(int $limit, int $offset, string $filter = 'total', string $query = '', string $sort = 'newest'): array
 	{
 		$where = match ($filter) {
 			'total' => '',
@@ -90,21 +90,29 @@ final class RecipeRepository
 			'revisions' => ' AND rev.revision_id IS NOT NULL',
 			'imports' => ' AND imp.recipe_id IS NOT NULL',
 		};
-		return $this->database->fetchAll(
+		$order = match ($sort) {
+			'newest' => 'id DESC',
+			'views' => 'view_count DESC, id DESC',
+			'views-asc' => 'view_count ASC, id DESC',
+			'favorites' => 'favorite_count DESC, id DESC',
+			'favorites-asc' => 'favorite_count ASC, id DESC',
+		};
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll(
 			'SELECT id, slug, title, preparation_minutes, difficulty, image_path, is_published, view_count,
 				(SELECT COUNT(*) FROM recipe_favorites WHERE recipe_id = recipes.id) AS favorite_count,
 				rev.revision_id, imp.recipe_id AS import_recipe_id
-			 FROM recipes' . self::ReviewJoins . ' WHERE LOCATE(?, recipes.title) > 0' . $where . ' ORDER BY id DESC LIMIT ? OFFSET ?',
+			 FROM recipes' . self::ReviewJoins . ' WHERE LOCATE(?, recipes.title) > 0' . $where . '
+			 ORDER BY ' . $order . ' LIMIT ? OFFSET ?',
 			$query,
 			$limit,
 			$offset,
-		);
+		));
 	}
 
 
 	public function find(int $id): ?Row
 	{
-		return $this->database->fetch('SELECT * FROM recipes WHERE id = ?', $id);
+		return PhotoStorageService::expand('recipes', $this->database->fetch('SELECT * FROM recipes WHERE id = ?', $id));
 	}
 
 
@@ -132,21 +140,21 @@ final class RecipeRepository
 			default => ['Na zahřátí', 'winter', ['polevky', 'teple-napoje']],
 		};
 		$daily = 'CRC32(CONCAT(r.id, CURDATE()))';
-		$select = 'SELECT r.slug, r.title, r.description, r.preparation_minutes, r.difficulty,
+		$select = 'SELECT r.id, r.slug, r.title, r.description, r.preparation_minutes, r.difficulty,
 			r.image_path, r.ingredients FROM recipes r WHERE r.is_published = 1';
-		$featured = $this->database->fetchAll("$select ORDER BY $daily, r.id LIMIT 4");
-		$season = $this->database->fetchAll(
+		$featured = PhotoStorageService::expand('recipes', $this->database->fetchAll("$select ORDER BY $daily, r.id LIMIT 4"));
+		$season = PhotoStorageService::expand('recipes', $this->database->fetchAll(
 			"$select AND (FIND_IN_SET(?, r.home_tags) OR EXISTS (
 				SELECT 1 FROM recipe_categories rc JOIN categories c ON c.id = rc.category_id
 				WHERE rc.recipe_id = r.id AND c.slug IN (?)
 			)) ORDER BY $daily, r.id LIMIT 4",
 			$tag, $categories,
-		);
-		$popular = $this->database->fetchAll(
+		));
+		$popular = PhotoStorageService::expand('recipes', $this->database->fetchAll(
 			"$select ORDER BY (r.view_count + (SELECT COUNT(*) FROM recipe_favorites f WHERE f.recipe_id = r.id))
 			 DESC, $daily, r.id LIMIT 4",
-		);
-		$latest = $this->database->fetchAll("$select ORDER BY r.id DESC LIMIT 4");
+		));
+		$latest = PhotoStorageService::expand('recipes', $this->database->fetchAll("$select ORDER BY r.id DESC LIMIT 4"));
 		return compact('title', 'featured', 'season', 'popular', 'latest');
 	}
 
@@ -190,22 +198,22 @@ final class RecipeRepository
 	public function inspirationPage(string $slug, int $limit, int $offset): array
 	{
 		$where = $this->inspirationFilter($slug);
-		return $this->database->fetchAll(
-			"SELECT r.slug, r.title, r.preparation_minutes, r.difficulty, r.image_path
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll(
+			"SELECT r.id, r.slug, r.title, r.preparation_minutes, r.difficulty, r.image_path
 			 FROM recipes r WHERE r.is_published = 1 AND $where ORDER BY r.id DESC LIMIT ? OFFSET ?",
 			$limit, $offset,
-		);
+		));
 	}
 
 
 	/** @param list<string> $slugs */
 	public function publishedBySlugs(array $slugs): array
 	{
-		return $slugs ? $this->database->fetchAll(
-			'SELECT slug, title, preparation_minutes, difficulty, image_path
+		return $slugs ? PhotoStorageService::expand('recipes', $this->database->fetchAll(
+			'SELECT id, slug, title, preparation_minutes, difficulty, image_path
 			 FROM recipes WHERE is_published = 1 AND slug IN (?)',
 			$slugs,
-		) : [];
+		)) : [];
 	}
 
 
@@ -217,10 +225,10 @@ final class RecipeRepository
 
 	public function findBySlug(string $slug, bool $includeDrafts = false): ?Row
 	{
-		return $this->database->fetch(
+		return PhotoStorageService::expand('recipes', $this->database->fetch(
 			'SELECT * FROM recipes WHERE slug = ?' . ($includeDrafts ? '' : ' AND is_published = 1'),
 			$slug,
-		);
+		));
 	}
 
 
@@ -275,10 +283,9 @@ final class RecipeRepository
 	}
 
 
-	public function recordView(int $id): int
+	public function recordView(int $id): void
 	{
 		$this->database->query('UPDATE recipes SET view_count = view_count + 1 WHERE id = ? AND is_published = 1', $id);
-		return (int) $this->database->fetchField('SELECT view_count FROM recipes WHERE id = ? AND is_published = 1', $id);
 	}
 
 
@@ -297,7 +304,32 @@ final class RecipeRepository
 	/** @return list<Row> */
 	public function photos(int $id): array
 	{
-		return $this->database->fetchAll('SELECT id, image_path, position FROM recipe_photos WHERE recipe_id = ? ORDER BY position, id', $id);
+		return PhotoStorageService::expand('recipes', $this->database->fetchAll('SELECT id, image_path, position FROM recipe_photos WHERE recipe_id = ? ORDER BY position, id', $id), $id);
+	}
+
+
+	public function nutrition(int $id): array
+	{
+		$row = $this->database->fetch('SELECT * FROM recipe_nutrition WHERE recipe_id = ?', $id);
+		$result = (array) $row;
+		$result['nutrients'] = [];
+		foreach (['protein' => 'Bílkoviny', 'carbs' => 'Sacharidy', 'fat' => 'Tuky', 'fiber' => 'Vláknina'] as $key => $label) {
+			if (isset($result[$key])) {
+				$result['nutrients'][$key] = [
+					'label' => $label,
+					'grams' => round($result[$key] / ($result['portions'] ?: 1), 1),
+				];
+			}
+		}
+		return $result;
+	}
+
+
+	public function nutritionDetails(int $id): array
+	{
+		return $this->database->fetchAll(
+			'SELECT * FROM recipe_nutrition_items WHERE recipe_id = ? AND (estimated OR grams IS NULL OR kcal_per_100g IS NULL)', $id,
+		);
 	}
 
 
@@ -341,7 +373,7 @@ final class RecipeRepository
 				$this->replaceIngredients($id, $ingredients);
 			}
 			[$coverPath, $removed] = $this->saveGallery($id, $storePhotos($id), $photoPlan);
-			$this->database->query('UPDATE recipes SET ? WHERE id = ?', $recipe + ['image_path' => $coverPath], $id);
+			$this->database->query('UPDATE recipes SET ? WHERE id = ?', $recipe + ['image_path' => PhotoStorageService::filename('recipes', $id, $coverPath)], $id);
 			if (!$creating && array_key_exists('is_published', $recipe)) {
 				$this->syncImportStatus($id, (bool) $recipe['is_published']);
 			}
@@ -357,7 +389,7 @@ final class RecipeRepository
 				return null;
 			}
 			$paths = array_column($this->photos($id), 'image_path');
-			$pending = $this->database->fetchAll('SELECT image_path FROM recipe_revisions WHERE recipe_id = ? AND image_path IS NOT NULL', $id);
+			$pending = PhotoStorageService::expand('recipes', $this->database->fetchAll('SELECT recipe_id, image_path FROM recipe_revisions WHERE recipe_id = ? AND image_path IS NOT NULL', $id));
 			$paths = array_merge($paths, array_column($pending, 'image_path'));
 			$this->database->query('DELETE FROM recipes WHERE id = ?', $id);
 			return $paths;
@@ -505,7 +537,7 @@ final class RecipeRepository
 				}
 			} else {
 				$path = $new[$key];
-				$this->database->query('INSERT INTO recipe_photos', ['recipe_id' => $id, 'position' => $position, 'image_path' => $path]);
+				$this->database->query('INSERT INTO recipe_photos', ['recipe_id' => $id, 'position' => $position, 'image_path' => PhotoStorageService::filename('recipes', $id, $path)]);
 			}
 			if ($index === 0) {
 				$coverPath = $path;

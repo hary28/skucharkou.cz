@@ -21,10 +21,10 @@ final class IngredientRepository
 
 	public function findMerged(int $id): ?Row
 	{
-		return $this->database->fetch(
+		return PhotoStorageService::expand('ingredients', $this->database->fetch(
 			'SELECT i.* FROM ingredient_aliases a JOIN ingredients i ON i.id = a.ingredient_id
 			 WHERE a.source_id = ? AND i.is_approved = 1', $id,
-		);
+		));
 	}
 
 
@@ -47,10 +47,10 @@ final class IngredientRepository
 	public function page(int $limit, int $offset, ?bool $approved = true, string $query = ''): array
 	{
 		[$where, $params] = $this->filter($approved, $query);
-		return $this->database->fetchAll(
+		return PhotoStorageService::expand('ingredients', $this->database->fetchAll(
 			'SELECT * FROM ingredients' . $where . ' ORDER BY is_approved, name, id LIMIT ? OFFSET ?',
 			...[...$params, $limit, $offset],
-		);
+		));
 	}
 
 
@@ -72,13 +72,13 @@ final class IngredientRepository
 
 	public function list(): array
 	{
-		return $this->database->fetchAll('SELECT * FROM ingredients ORDER BY name');
+		return PhotoStorageService::expand('ingredients', $this->database->fetchAll('SELECT * FROM ingredients ORDER BY name'));
 	}
 
 
 	public function find(int $id, bool $approvedOnly = true): ?Row
 	{
-		return $this->database->fetch('SELECT * FROM ingredients WHERE id = ?' . ($approvedOnly ? ' AND is_approved = 1' : ''), $id);
+		return PhotoStorageService::expand('ingredients', $this->database->fetch('SELECT * FROM ingredients WHERE id = ?' . ($approvedOnly ? ' AND is_approved = 1' : ''), $id));
 	}
 
 	public function isUsedInRecipes(int $id): bool
@@ -91,7 +91,7 @@ final class IngredientRepository
 	public function delete(int $id): string|null|false
 	{
 		return $this->database->transaction(function () use ($id): string|null|false {
-			$ingredient = $this->database->fetch('SELECT name, image_path FROM ingredients WHERE id = ? FOR UPDATE', $id);
+			$ingredient = PhotoStorageService::expand('ingredients', $this->database->fetch('SELECT id, name, image_path FROM ingredients WHERE id = ? FOR UPDATE', $id));
 			if ($ingredient === null) {
 				return false;
 			}
@@ -114,17 +114,17 @@ final class IngredientRepository
 				$this->database->query('INSERT INTO ingredients', $values);
 				if ($storePhoto !== null) {
 					$id = (int) $this->database->getInsertId();
-					$this->database->query('UPDATE ingredients SET image_path = ? WHERE id = ?', $storePhoto($id), $id);
+					$this->database->query('UPDATE ingredients SET image_path = ? WHERE id = ?', PhotoStorageService::filename('ingredients', $id, $storePhoto($id)), $id);
 				}
 				return null;
 			}
 
-			$previous = $this->database->fetch('SELECT image_path FROM ingredients WHERE id = ? FOR UPDATE', $id);
+			$previous = PhotoStorageService::expand('ingredients', $this->database->fetch('SELECT id, image_path FROM ingredients WHERE id = ? FOR UPDATE', $id));
 			if ($previous === null) {
 				return false;
 			}
 			if ($storePhoto !== null) {
-				$values['image_path'] = $storePhoto($id);
+				$values['image_path'] = PhotoStorageService::filename('ingredients', $id, $storePhoto($id));
 			}
 			$this->database->query('UPDATE ingredients SET ? WHERE id = ?', $values, $id);
 			if (isset($values['name'])) {

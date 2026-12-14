@@ -1,14 +1,3 @@
-.footBar {
-	flex-wrap: wrap;
-	gap: 10px 20px;
-
-	a, button[data-cookie-settings] {
-		color: inherit;
-		font: inherit;
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-}
 #cookie-banner, #cookie-settings, .cookie-policy {
 	overflow-wrap: anywhere;
 

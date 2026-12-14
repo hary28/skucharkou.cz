@@ -2,6 +2,8 @@
 
 namespace App\Core;
 
+use App\Model\Recipe\ArticleImages;
+use App\Model\Recipe\ArticleRepository;
 use App\Model\Recipe\IngredientRepository;
 use App\Model\Recipe\RecipeText;
 use Nette\Application\UI\Presenter;
@@ -31,6 +33,9 @@ final class PageSeo
 		$image = null;
 		$imageAlt = 'S kuchařkou';
 		$graph = [];
+		$published = $modified = $imageSize = null;
+		$customTitle = $customDescription = null;
+		$tags = [];
 		$index = false;
 		$title = 'Stránka není dostupná';
 		$description = 'Vraťte se na hlavní stránku a vyberte si z našich receptů.';
@@ -62,19 +67,71 @@ final class PageSeo
 				break;
 
 			case 'Frontend:Article':
+				$directory = $presenter->link('//:Frontend:Article:default');
+				$section = 'Články o vaření';
 				if ($action === 'detail') {
 					$article = $data['article'];
-					$title = $imageAlt = $article->title;
-					$description = $article->body;
-					$image = $article->image_path;
-					$url = $presenter->link('//:Frontend:Article:detail', ['slug' => $presenter->getParameter('slug'), 'id' => $article->id]);
+					if ($data['preview'] ?? false) {
+						$title = 'Neveřejný náhled článku';
+						$description = 'Neveřejný náhled uloženého článku.';
+						break;
+					}
+					$title = $article->title;
+					$customTitle = $article->seo_title ?: null;
+					$customDescription = $article->meta_description ?: null;
+					if ($article->modified_at && $article->modified_at > $article->publish_at) {
+						$modified = ArticleRepository::localDate($article->modified_at)->format(DATE_ATOM);
+					}
+					$description = RecipeText::toPlain($data['perexHtml']) ?: RecipeText::toPlain($data['bodyHtml']) ?: $title;
+					$url = self::articleUrl($presenter, $article);
 					$index = true;
-					$graph[] = ['@type' => 'Article', 'headline' => $title, 'url' => $url, 'inLanguage' => 'cs-CZ'];
+					$tags = array_values($data['tags']);
+					$published = $article->publish_at ? ArticleRepository::localDate($article->publish_at)->format(DATE_ATOM) : null;
+					$paths = array_filter([$article->image_path, ...ArticleImages::paths($data['bodyHtml'], (int) $article->id)]);
+					$image = $article->share_path ?: (reset($paths) ?: null);
+					$imageAlt = ($article->share_path ? $article->share_alt : $article->image_alt) ?: $title;
+					$graph[] = self::breadcrumbs($home, $title, $url, $directory, $section);
+					$graph[] = array_filter([
+						'@type' => 'Article', '@id' => $url . '#article', 'headline' => $title, 'url' => $url, 'inLanguage' => 'cs-CZ',
+						'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $url],
+						'publisher' => ['@type' => 'Organization', 'name' => 'S kuchařkou', 'url' => $home,
+							'logo' => $home . 'assets/frontend/logo.svg'],
+						'description' => $customDescription ?? self::description($description),
+						'datePublished' => $published, 'dateModified' => $modified,
+						'author' => $article->author_name ? array_filter(['@type' => 'Person', 'name' => $article->author_name,
+							'description' => $article->author_bio, 'url' => $article->author_url ?: $url . '#autor']) : null,
+						'image' => array_map(static fn($path) => $home . $path, array_values(array_unique($paths))),
+						'keywords' => $tags, 'articleSection' => $section,
+					]);
 				} else {
-					$title = 'Články o vaření' . ($page > 1 ? " – strana $page" : '');
-					$description = 'Přečtěte si tipy na vaření a inspirujte se recepty z naší kuchyně.';
+					$label = $data['tags'][$data['tag']] ?? null;
+					if ($label !== null) {
+						$paging['tag'] = $data['tag'];
+					}
+					$title = ($label !== null ? "$label – články o vaření" : $section) . ($page > 1 ? " – strana $page" : '');
+					$description = ($page > 1 ? "Strana $page. " : '') . ($label !== null
+						? "Články se štítkem „$label“. Praktické rady do kuchyně a inspirace pro domácí vaření."
+						: 'Přečtěte si tipy na vaření a inspirujte se recepty z naší kuchyně.');
 					$url = $presenter->link('//:Frontend:Article:default', $paging);
 					$index = !empty($data['articles']);
+					if ($index) {
+						$graph[] = self::breadcrumbs($home, $title, $url, $url === $directory ? null : $directory, $section);
+						$list = [];
+						foreach ($data['articles'] as $row) {
+							if (!$image && $row->image_path) {
+								$image = $row->image_path;
+								$imageAlt = $row->image_alt ?: $row->title;
+							}
+							$list[] = ['@type' => 'ListItem', 'position' => count($list) + 1,
+								'name' => $row->title, 'url' => self::articleUrl($presenter, $row)];
+						}
+						$graph[] = ['@type' => 'CollectionPage', 'url' => $url, 'name' => $title, 'inLanguage' => 'cs-CZ',
+							'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => $list]];
+					}
+				}
+				$file = __DIR__ . '/../../www/' . ($image ?: 'assets/frontend/top.jpg');
+				if (is_file($file)) {
+					$imageSize = @getimagesize($file) ?: null;
 				}
 				break;
 
@@ -178,8 +235,10 @@ final class PageSeo
 		}
 
 		return [
-			'title' => $title . ' | S kuchařkou',
-			'description' => Strings::truncate(Strings::replace(trim($description), '~\s+~u', ' '), 160),
+			'title' => $customTitle ?? ($title . ' | S kuchařkou'),
+			'modified' => $modified,
+			'description' => $customDescription ?? self::description($description),
+			'published' => $published, 'tags' => $tags, 'imageSize' => $imageSize,
 			'url' => $url,
 			'index' => $index,
 			'type' => isset($recipe) || isset($article) ? 'article' : 'website',
@@ -191,11 +250,25 @@ final class PageSeo
 	}
 
 
-	private static function breadcrumbs(string $home, string $label, string $url, ?string $directory = null): array
+	private static function articleUrl(Presenter $presenter, object $article): string
+	{
+		return $presenter->link('//:Frontend:Article:detail', [
+			'slug' => ArticleRepository::slug($article->title, $article->slug),
+		]);
+	}
+
+
+	private static function description(string $text): string
+	{
+		return Strings::truncate(Strings::replace(trim($text), '~\s+~u', ' '), 160);
+	}
+
+
+	private static function breadcrumbs(string $home, string $label, string $url, ?string $directory = null, string $directoryName = 'Suroviny'): array
 	{
 		$items = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Recepty', 'item' => $home]];
 		if ($directory) {
-			$items[] = ['@type' => 'ListItem', 'position' => 2, 'name' => 'Suroviny', 'item' => $directory];
+			$items[] = ['@type' => 'ListItem', 'position' => 2, 'name' => $directoryName, 'item' => $directory];
 		}
 		$items[] = ['@type' => 'ListItem', 'position' => count($items) + 1, 'name' => $label, 'item' => $url];
 		return ['@type' => 'BreadcrumbList', 'itemListElement' => $items];
@@ -205,6 +278,16 @@ final class PageSeo
 	private static function recipe(array $data, string $url, string $home, string $description): array
 	{
 		$row = $data['recipe'];
+		$energy = $data['nutrition'] ?? [];
+		$nutrition = null;
+		if (isset($energy['kcal_per_serving'])) {
+			$nutrition = ['@type' => 'NutritionInformation', 'calories' => $energy['kcal_per_serving'] . ' kcal'];
+			foreach (['protein' => 'proteinContent', 'fat' => 'fatContent', 'fiber' => 'fiberContent', 'carbs' => 'carbohydrateContent'] as $key => $property) {
+				if (isset($energy['nutrients'][$key])) {
+					$nutrition[$property] = $energy['nutrients'][$key]['grams'] . ' g';
+				}
+			}
+		}
 		$steps = [];
 		foreach ($data['procedure'] as $part) {
 			$items = array_map(static fn(string $step) => [
@@ -224,7 +307,8 @@ final class PageSeo
 			'inLanguage' => 'cs-CZ',
 			'image' => array_map(static fn($path) => $home . $path, array_values($images)),
 			'description' => $description,
-			'recipeYield' => $row->servings ? (string) $row->servings : null,
+			'nutrition' => $nutrition,
+			'recipeYield' => !$row->nutrition_batch && $row->servings ? (string) $row->servings : null,
 			'totalTime' => $row->preparation_minutes > 0 ? 'PT' . $row->preparation_minutes . 'M' : null,
 			'recipeCategory' => array_column($data['recipeCategories'], 'name'),
 			'recipeIngredient' => array_map(static fn($i) => trim($i['amount'] . ' ' . $i['name']), $data['ingredients']),

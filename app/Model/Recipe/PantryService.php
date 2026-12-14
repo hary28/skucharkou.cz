@@ -71,14 +71,14 @@ final class PantryService
 
 	public function options(string $query, int $offset): array
 	{
-		return $this->database->fetchAll(
-			"SELECT ri.pantry_name AS name, MAX(i.image_path) AS photo, COUNT(DISTINCT r.id) AS matches
+		return PhotoStorageService::ingredientSuggestions($this->database->fetchAll(
+			"SELECT ri.pantry_name AS name, MAX(CONCAT(i.id, ':', NULLIF(i.image_path, ''))) AS photo, COUNT(DISTINCT r.id) AS matches
 			 FROM recipe_ingredients ri JOIN recipes r ON r.id = ri.recipe_id
 			 LEFT JOIN ingredients i ON i.id = ri.ingredient_id
 			 WHERE r.is_published = 1 AND (ri.ingredient_id IS NULL OR i.is_approved = 1) AND ri.pantry_name <> '' AND LOCATE(?, ri.pantry_name) > 0
 			 GROUP BY ri.pantry_name ORDER BY matches DESC, ri.pantry_name LIMIT 13 OFFSET ?",
 			$query, $offset,
-		);
+		));
 	}
 
 
@@ -95,7 +95,7 @@ final class PantryService
 			$params[] = $include;
 		}
 		// Rank the entire result set before pagination. Count repeated ingredients only once.
-		$rows = $this->database->fetchAll(
+		$rows = PhotoStorageService::expand('recipes', $this->database->fetchAll(
 			"SELECT r.id, r.slug, r.title, r.description, r.preparation_minutes, r.difficulty, r.image_path, r.ingredients,
 				COUNT(DISTINCT CASE WHEN ri.pantry_name IN (?) THEN ri.pantry_name END) AS matched,
 				COUNT(DISTINCT CASE WHEN ri.pantry_name NOT IN (?) THEN ri.pantry_name END) AS missing
@@ -105,7 +105,7 @@ final class PantryService
 			 HAVING MAX(ri.pantry_name IN (?)) = 0
 			 ORDER BY missing, matched DESC, r.preparation_minutes, r.id LIMIT ? OFFSET ?",
 			...array_merge($params, [$skip, $limit, $offset]),
-		);
+		));
 		$missing = [];
 		if ($rows && $include) {
 			$items = $this->database->fetchAll(

@@ -12,7 +12,8 @@ final class McpOAuthService
 	public const Resource = self::Issuer . '/api/mcp';
 	public const Callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
 	public const Methods = ['none', 'client_secret_post', 'client_secret_basic'];
-	public const Scopes = ['recipes', 'offline_access'];
+	public const ContentScopes = ['recipes', 'articles'];
+	public const Scopes = [...self::ContentScopes, 'offline_access'];
 
 
 	public function __construct(private readonly Connection $db)
@@ -64,7 +65,7 @@ final class McpOAuthService
 		$id = $query['client_id'] ?? '';
 		$state = $query['state'] ?? '';
 		$challenge = $query['code_challenge'] ?? '';
-		$scope = $query['scope'] ?? 'recipes';
+		$scope = $query['scope'] ?? implode(' ', self::ContentScopes);
 		if (!is_string($id) || !is_string($state) || strlen($state) > 2048 || !is_string($scope)
 			|| ($query['redirect_uri'] ?? null) !== self::Callback
 			|| ($query['response_type'] ?? null) !== 'code'
@@ -75,7 +76,7 @@ final class McpOAuthService
 			throw new \DomainException('invalid_request');
 		}
 		$scopes = array_unique(explode(' ', trim($scope)));
-		if (!in_array('recipes', $scopes, true) || array_diff($scopes, self::Scopes)) {
+		if (!array_intersect(self::ContentScopes, $scopes) || array_diff($scopes, self::Scopes)) {
 			throw new \DomainException('invalid_scope');
 		}
 		return ['client' => $id, 'state' => $state, 'challenge' => $challenge, 'scope' => implode(' ', $scopes)];
@@ -173,12 +174,12 @@ final class McpOAuthService
 	}
 
 
-	public function accepts(#[\SensitiveParameter] string $token): bool
+	public function accessScopes(#[\SensitiveParameter] string $token): array
 	{
-		return (bool) $this->db->fetchField("SELECT g.id FROM mcp_grants g JOIN users u ON u.id = g.user_id
-			WHERE g.access_hash = ? AND g.access_until > ? AND g.scope IN ('recipes', 'recipes offline_access', 'offline_access recipes')
-			AND u.is_active = 1
-			AND u.role = 'admin' AND g.session_version = u.session_version", hash('sha256', $token), time());
+		$scope = $this->db->fetchField("SELECT g.scope FROM mcp_grants g JOIN users u ON u.id = g.user_id
+			WHERE g.access_hash = ? AND g.access_until > ? AND g.expires > ? AND u.is_active = 1
+			AND u.role = 'admin' AND g.session_version = u.session_version", hash('sha256', $token), time(), time());
+		return $scope ? array_values(array_intersect(self::ContentScopes, explode(' ', $scope))) : [];
 	}
 
 

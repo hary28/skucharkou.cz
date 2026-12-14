@@ -79,7 +79,7 @@ final class RouterFactory
 			->addRoute('recepty', 'Catalog:all')
 			->addRoute('hledat', 'Catalog:search')
 			->addRoute('clanky', 'Article:default')
-			->addRoute('clanek/<slug [a-z0-9-]+>-<id \d+>', 'Article:detail')
+			->addRoute('clanek/<slug [a-z0-9-]+>', 'Article:detail')
 			->addRoute('hledat/navrhy', 'Home:suggestions')
 			->addRoute('recepty/lednice/suroviny', 'Home:pantryOptions')
 			->addRoute('co-mam-v-lednici', 'Catalog:pantry')

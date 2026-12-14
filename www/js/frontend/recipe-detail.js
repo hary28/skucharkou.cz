@@ -21,39 +21,6 @@ if (saveRecipe) {
 	saveRecipe.hidden = false;
 }
 
-const printRecipe = recipeDetail.querySelector('[data-recipe-print]');
-printRecipe.addEventListener('click', () => window.print());
-printRecipe.hidden = false;
-
-const shareRecipe = recipeDetail.querySelector('[data-recipe-share]');
-const shareLabel = shareRecipe?.querySelector('span');
-let shareTimer;
-
-shareRecipe?.addEventListener('click', async () => {
-	const url = location.origin + location.pathname;
-	const title = recipeDetail.querySelector('h1').textContent.trim();
-	if (navigator.share) {
-		try {
-			await navigator.share({ title, url });
-			return;
-		} catch (error) {
-			if (error.name === 'AbortError') return;
-		}
-	}
-
-	try {
-		await navigator.clipboard.writeText(url);
-		clearTimeout(shareTimer);
-		shareLabel.textContent = 'Zkopírováno';
-		shareTimer = setTimeout(() => {
-			shareLabel.textContent = 'Sdílet';
-		}, 2500);
-	} catch {
-		window.prompt('Zkopírujte odkaz na recept', url);
-	}
-});
-if (shareRecipe) shareRecipe.hidden = false;
-
 if (cover) {
 	const zoom = recipeDetail.querySelector('.recipe-zoom');
 	const gallery = document.getElementById('recipe-gallery');
@@ -100,6 +67,52 @@ if (cover) {
 		gallery.addEventListener('keydown', (event) => {
 			if (event.key === 'ArrowLeft') move(-1);
 			if (event.key === 'ArrowRight') move(1);
+		});
+	}
+}
+
+const dose = recipeDetail.querySelector('.recipe-dose');
+const amounts = recipeDetail.querySelectorAll('.recipe-ingredient [data-quantity]');
+const doseToggle = recipeDetail.querySelector('.recipe-dose-toggle');
+if (dose && doseToggle && amounts.length) {
+	const showDose = open => {
+		dose.hidden = !open;
+		doseToggle.setAttribute('aria-expanded', String(open));
+	};
+	doseToggle.hidden = false;
+	doseToggle.addEventListener('click', () => showDose(dose.hidden));
+	dose.addEventListener('keydown', event => {
+		if (event.key === 'Escape') {
+			showDose(false);
+			doseToggle.focus();
+		}
+	});
+	const servings = recipeDetail.querySelector('[data-servings]');
+	const format = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 4, useGrouping: false });
+	const buttons = dose.querySelectorAll('[data-dose]');
+	for (const button of buttons) {
+		button.addEventListener('click', () => {
+			const factor = Number(button.dataset.dose);
+			for (const item of amounts) {
+				const quantity = format.format(Number(item.dataset.quantity) * factor);
+				item.textContent = [quantity, item.dataset.unit].filter(Boolean).join(' ');
+			}
+			for (const value of recipeDetail.querySelectorAll('[data-dose-value]')) {
+				value.textContent = (Number(value.dataset.doseValue) * factor).toLocaleString('cs-CZ', {
+					maximumFractionDigits: Number(value.dataset.decimals || 0), useGrouping: false,
+				});
+			}
+			if (servings) {
+				const count = Number(servings.dataset.servings) * factor;
+				servings.textContent = format.format(count) + (Number.isInteger(count) && count >= 5 ? ' porcí' : ' porce');
+			}
+			for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
+			const label = factor === 1 ? '' : button.textContent;
+			doseToggle.querySelector('span').textContent = label;
+			doseToggle.setAttribute('aria-label', 'Upravit velikost dávky' + (label ? ', nyní ' + label : ''));
+			showDose(false);
+			doseToggle.focus({ preventScroll: true });
+			recipeDetail.querySelector('[data-dose-print]').textContent = factor === 1 ? '' : ' (' + button.textContent + ')';
 		});
 	}
 }

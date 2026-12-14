@@ -35,6 +35,7 @@
     "www/js/frontend/site-navigation.js",
     "www/js/frontend/catalog.js",
     "www/js/frontend/pagination.js",
+    "www/js/frontend/print-share.js",
     "www/js/frontend/search.js",
     "www/js/frontend/home/dialog.js",
     "www/js/frontend/home/recipe-guide.js",
@@ -99,6 +100,8 @@
     "www/js/admin/recipes/ingredients.js",
     "www/js/admin/recipes/rich-text.js",
     "www/js/admin/recipes/procedure.js",
+    "www/js/admin/articles.js",
+    "www/js/admin/article-draft.js",
     "www/js/admin/recipes/editor.js"
   ]
 }

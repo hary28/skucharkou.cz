@@ -119,9 +119,24 @@
 					<datalist id="recipe-ingredient-catalog">
 						<option n:foreach="$catalog as $item" value="{$item->name}"></option>
 					</datalist>
-					<p n:if="$energy !== null" class="description">
-						{if $energy['count'] === $energy['total']}Celý recept{else}Součet z {$energy['count']} z {$energy['total']} položek{/if}: {$energy['kcal']} kcal
-					</p>
+					<details class="mb-3">
+						<summary>Výživové hodnoty
+							{if isset($energy['kcal_total'])}
+								· ≈ {$energy['kcal_total']} kcal za dávku
+								{if $energy['portions']} · {$energy['kcal_per_serving']} kcal na porci{/if}
+								{if $energy['is_manual']} (ručně){/if}
+							{/if}
+							{if !empty($energy['missing'])} · chybí údaje{/if}
+						</summary>
+						<p class="description">Výpočet se obnoví po uložení. Vlastní kcal mají přednost až do vymazání pole. Živiny se vždy počítají ze surovin.</p>
+						{label kcal_override /}
+						{input kcal_override}
+						{include recipeFieldErrors, control: $form['kcal_override']}
+						<div>{input nutrition_batch}</div>
+						{foreach $nutritionDetails ?? [] as $item}
+							<div class="description">{$item->name} · {if $item->grams === null}chybí gramáž{elseif $item->kcal_per_100g === null}chybí kcal{elseif $item->grams == 0}bez energie{else}odhad {round((float) $item->grams, 2)} g{/if}</div>
+						{/foreach}
+					</details>
 					<div data-ingredient-rows data-sort-list></div>
 					<button type="button" class="btn btn-outline-secondary btn-add" data-add-ingredient>Přidat surovinu</button>
 					<template data-ingredient-row>

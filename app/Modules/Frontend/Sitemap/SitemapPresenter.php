@@ -2,6 +2,7 @@
 
 namespace App\Presentation\Frontend\Sitemap;
 
+use App\Model\Recipe\PhotoStorageService;
 use App\Model\Recipe\ArticleRepository;
 use App\Model\Recipe\IngredientRepository;
 use Nette\Application\IPresenter;
@@ -32,11 +33,15 @@ final class SitemapPresenter implements IPresenter
 			$this->entry('Home:default');
 			$this->entry('Catalog:all');
 			$this->entry('Catalog:latest');
-			foreach ($this->database->query('SELECT id, title FROM articles WHERE is_published = 1 ORDER BY id') as $i => $article) {
+			$base = $this->links->link('//Frontend:Home:default');
+			foreach ($this->database->query('SELECT a.id, a.title, a.slug, IF(a.image_path IS NULL, r.id, NULL) AS fallback_recipe_id, COALESCE(a.image_path, r.image_path) AS image_path
+				FROM articles a LEFT JOIN recipes r ON r.id = a.recipe_id AND r.is_published = 1 WHERE ' . ArticleRepository::Visible . ' ORDER BY a.id') as $i => $article) {
+				PhotoStorageService::expand('articles', $article);
 				if ($i === 0) {
 					$this->entry('Article:default');
 				}
-				$this->entry('Article:detail', ['id' => $article->id, 'slug' => ArticleRepository::slug($article->title)]);
+				$this->entry('Article:detail', ['slug' => ArticleRepository::slug($article->title, $article->slug)],
+					$article->image_path ? [$base . $article->image_path] : []);
 			}
 			if ($this->database->fetchField('SELECT 1 FROM ingredients WHERE is_approved = 1 LIMIT 1')) {
 				$this->entry('Catalog:ingredients');
@@ -66,7 +71,7 @@ final class SitemapPresenter implements IPresenter
 		$slug = null;
 		$images = [];
 		foreach ($this->database->query(
-			'SELECT r.slug, r.image_path AS cover, p.image_path AS photo
+			'SELECT r.id, r.slug, r.image_path AS cover, p.image_path AS photo
 			 FROM recipes r LEFT JOIN recipe_photos p ON p.recipe_id = r.id
 			 WHERE r.is_published = 1 ORDER BY r.id, p.position, p.id',
 		) as $row) {
@@ -77,7 +82,7 @@ final class SitemapPresenter implements IPresenter
 			$slug = $row->slug;
 			foreach ([$row->cover, $row->photo] as $path) {
 				if ($path && count($images) < 1000) {
-					$images[$path] = $base . $path;
+					$images[$path] = $base . PhotoStorageService::path('recipes', (int) $row->id, $path);
 				}
 			}
 		}

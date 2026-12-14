@@ -16,7 +16,7 @@
 		</a>
 	</nav>
 	<section class="card recipe-list-panel">
-		{include '../@list-search.latte', parameter: 'filter', value: $filter, prompt: 'Hledat recept podle názvu'}
+		{include '../@list-search.latte', parameter: 'filter', value: $filter, prompt: 'Hledat recept podle názvu', sortOptions: $sortOptions, sort: $sort}
 		<ul n:if="$recipes" class="accounts recipe-list" role="list">
 			<li n:foreach="$recipes as $recipe" class="account">
 				<div class="recipe-summary">

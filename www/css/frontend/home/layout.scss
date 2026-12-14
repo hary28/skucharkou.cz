@@ -307,8 +307,12 @@ footer {
 		button + button {
 			padding-left: 9px;
 		}
-		svg {
-			display: none;
+		button {
+			gap: 5px;
+		}
+		svg.ui-icon {
+			width: 18px;
+			height: 18px;
 		}
 	}
 	.quick {

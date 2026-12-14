@@ -1,4 +1,7 @@
 (() => {
+	const sort = document.querySelector('.list-search select[name="sort"]');
+	sort?.addEventListener('change', () => sort.form.requestSubmit());
+
 	const pager = document.querySelector('.search-pagination');
 	const list = pager?.parentElement.querySelector('ul.accounts');
 	const button = pager?.querySelector('[data-load-more]');

@@ -38,7 +38,7 @@
 				</svg>
 				<span data-favorite-count aria-hidden="true" hidden></span>
 			</a>
-			<button id="burger" type="button" aria-label="Menu" aria-controls="menu" aria-expanded="false">
+			<button id="burger" type="button" aria-label="Menu" aria-controls="mobile-menu" aria-haspopup="dialog" aria-expanded="false">
 				<svg viewBox="0 0 24 24" aria-hidden="true">
 					<path d="M2 5H22M2 12H22M2 19H22"/>
 				</svg>
@@ -53,6 +53,35 @@
 			</template>
 			<div id="menu" hidden></div>
 		</header>
+		<dialog id="mobile-menu" aria-labelledby="mobile-menu-title">
+			<div class="mobile-menu-heading">
+				<button type="button" data-menu-back aria-label="Zpět do menu" hidden>
+					<svg class="ui-icon" aria-hidden="true"><use href="{('left')|svg}"></use></svg>
+				</button>
+				<h2 id="mobile-menu-title">Menu</h2>
+				<button type="button" data-menu-close aria-label="Zavřít menu" autofocus>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+				</button>
+			</div>
+			<nav aria-label="Hlavní navigace">
+				<a n:href=":Frontend:Catalog:all">
+					<svg class="ui-icon" aria-hidden="true"><use href="{('chef-hat')|svg}"></use></svg> Recepty
+				</a>
+				<button type="button" data-menu-categories aria-controls="mobile-groups">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>
+						<rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>
+					</svg> Kategorie
+				</button>
+				<a n:href=":Frontend:Catalog:ingredients">
+					<svg class="ui-icon" aria-hidden="true"><use href="{('leaf')|svg}"></use></svg> Suroviny
+				</a>
+				<a n:href=":Frontend:Article:default">
+					<svg class="ui-icon" aria-hidden="true"><use href="{('book')|svg}"></use></svg> Články
+				</a>
+			</nav>
+			<div id="mobile-groups" hidden></div>
+		</dialog>
 		{if !$isHome}
 			<dialog id="search-dialog" aria-labelledby="search-title">
 				<div class="search-dialog-heading">
@@ -120,11 +149,14 @@
 				</div>
 
 				<div class="footBar">
-					&copy; 2026 skucharkou.cz
-					<a n:href=":Frontend:Home:cookies">Zásady cookies</a>
-					<button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Nastavení cookies</button>
-					<a href="#top" class="back-top">
-						Zpět nahoru <span aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="{('up')|svg}"></use></svg></span>
+					<div class="footCopyright">&copy; 2026 skucharkou.cz</div>
+					<div class="footCookies">
+						<a n:href=":Frontend:Home:cookies">Zásady cookies</a>
+						<button type="button" data-cookie-settings aria-haspopup="dialog" hidden>Nastavení cookies</button>
+					</div>
+					<a href="#top" class="back-top" aria-label="Zpět nahoru">
+						<span class="back-top-label">Zpět nahoru</span>
+						<span class="back-top-icon" aria-hidden="true"><svg class="ui-icon" aria-hidden="true"><use href="{('up')|svg}"></use></svg></span>
 					</a>
 				</div>
 			</div>

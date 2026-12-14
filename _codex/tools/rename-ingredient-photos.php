@@ -16,7 +16,7 @@ $count = 0;
 
 // Keep the original URLs available for cached pages.
 foreach ($db->fetchAll("SELECT id, name, image_path FROM ingredients WHERE image_path <> ''") as $row) {
-	$old = $row->image_path;
+	$old = PhotoStorageService::path('ingredients', (int) $row->id, $row->image_path);
 	if (!preg_match('~^data/ingredients/(?:[0-9]+/[1-9][0-9]*/)?[a-f0-9]{32}\.webp$~D', $old)) {
 		continue;
 	}
@@ -32,7 +32,7 @@ foreach ($db->fetchAll("SELECT id, name, image_path FROM ingredients WHERE image
 	}
 	$result = $db->query(
 		'UPDATE ingredients SET image_path = ? WHERE id = ? AND image_path = ? AND name = ?',
-		$new, $row->id, $old, $row->name,
+		PhotoStorageService::filename('ingredients', (int) $row->id, $new), $row->id, $row->image_path, $row->name,
 	);
 	if ($result->getRowCount() !== 1) {
 		throw new RuntimeException("Ingredient $row->id changed during migration.");

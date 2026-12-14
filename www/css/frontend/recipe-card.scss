@@ -72,3 +72,48 @@
 		}
 	}
 }
+
+[data-saved-cards][aria-busy] ~ #favorites-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.favorite-placeholder {
+	.recipe-card-placeholder {
+		display: grid;
+		place-items: center;
+		background: #edf3e8;
+	}
+	svg {
+		width: clamp(30px, 4vw, 44px);
+		height: auto;
+		fill: #dd5126;
+		stroke: none;
+		opacity: .65;
+	}
+	&::before, &::after {
+		content: '';
+		order: 1;
+		height: 16px;
+		margin-top: 15px;
+		width: 84%;
+		border-radius: 12px;
+		background: #e1ebdd;
+	}
+	&::after {
+		width: 54%;
+		height: 11px;
+		margin-top: 12px;
+		background: #eef2ea;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		svg { animation: favorite-pulse 1.25s ease-in-out infinite; }
+		&:nth-child(2n) svg { animation-delay: .15s; }
+	}
+}
+@keyframes favorite-pulse {
+	0%, 100% { transform: scale(.85); opacity: .35; }
+	50% { transform: scale(1); opacity: .85; }
+}

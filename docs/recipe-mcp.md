@@ -1,6 +1,6 @@
 # S kuchařkou – MCP
 
-Endpoint `https://www.skucharkou.cz/api/mcp` používá Streamable HTTP s odpověďmi JSON, bez SSE. ChatGPT používá OAuth. Pro Codex funguje i původní klíč [REST API](recipe-api.md). OAuth tokeny platí pouze pro MCP. Koncepty se mění přímo. Změny publikovaných receptů podléhají schválení.
+Endpoint `https://www.skucharkou.cz/api/mcp` používá Streamable HTTP s odpověďmi JSON, bez SSE. ChatGPT používá OAuth. Pro Codex funguje i původní klíč [REST API](recipe-api.md). OAuth tokeny platí pouze pro MCP. Koncepty se mění přímo. Změny publikovaných receptů podléhají schválení. Změny publikovaných článků se projeví ihned.
 
 ## Nasazení a připojení ChatGPT
 
@@ -11,6 +11,21 @@ Endpoint `https://www.skucharkou.cz/api/mcp` používá Streamable HTTP s odpov�
 5. V administraci v sekci ChatGPT (`/admin/chatgpt`) lze zrušit všechna připojení svého účtu. Odhlášení z webu samo o sobě souhlas neruší.
 
 Povolená návratová adresa je přesně `https://chatgpt.com/connector_platform_oauth_redirect`. Server posílá identifikátor vydavatele v parametru iss. Autorizační kód platí dvě minuty a vyžaduje PKCE S256. Přístupový token platí nejvýše hodinu, obnovovací token se po použití mění. Souhlas platí nejvýše 30 dní. Server ukládá pouze otisky tokenů a tajných klíčů klientů. Změna verze relace, odebrání role správce nebo deaktivace účtu přístup zablokuje.
+
+### Přístup ke článkům od verze 1.4.0
+
+Před nasazením verze 1.6.0 importujte celý `_codex/update.sql` včetně části 027, poté nasaďte aplikaci a obnovte cache Nette. Web potřebuje zápis do `www/data/articles/` a `www/data/article-inline/`. Rozsah `recipes` pokrývá recepty, importy a suroviny. Rozsah `articles` povoluje správu článků včetně publikování a trvalého smazání. Klient může požádat o jeden rozsah nebo oba. Pokud rozsah vynechá, obrazovka souhlasu nabídne oba.
+
+Od verze 1.6.1 vrací `tools/list` každému ověřenému připojení stejných 16 popisů nástrojů. Při každém volání server zvlášť kontroluje oprávnění. Pokud rozsah chybí, vrátí `isError` a výzvu OAuth v `_meta["mcp/www_authenticate"]` s chybou `insufficient_scope`. Operaci neprovede. Dříve vydaným tokenům zůstávají původní oprávnění i po obnovení tokenu. Samostatný klíč API umožňuje přes MCP obě skupiny nástrojů.
+
+### Když ChatGPT zná pokyny k článkům, ale nenabízí jejich nástroje
+
+1. Při přechodu z verze 1.6.0 na 1.6.1 stačí nasadit `app/Modules/Api/Recipes/RecipeMcpServer.php`. Databáze se nemění.
+2. V detailu vlastního připojení v ChatGPT vyberte **Refresh** a zkontrolujte přítomnost `list_articles` a `create_article`. Otevřete novou konverzaci.
+3. Vyzkoušejte `list_articles` s parametrem `limit` nastaveným na 1. Pokud ChatGPT vyžádá nový souhlas, zkontrolujte na skucharkou.cz, že obrazovka nabízí správu článků i receptů. Souhlas se správou článků zahrnuje i zveřejnění a trvalé smazání.
+4. Pokud se výzva neobjeví a oprávnění chybí, odpojte a znovu připojte dané připojení přes OAuth. Pro obě skupiny nástrojů použijte `recipes articles`. Po udělení souhlasu obnovte seznam a ověřte `list_articles` v nové konverzaci. Odvolání všech připojení v administraci není potřeba.
+
+Podrobnosti popisuje OpenAI v návodech k [obnovení nástrojů](https://developers.openai.com/plugins/deploy/connect-chatgpt#refresh-metadata) a [vyžádání oprávnění](https://developers.openai.com/plugins/build/auth#triggering-authentication-ui).
 
 ## Připojení v Codexu
 
@@ -30,10 +45,15 @@ Pro místní test spusťte z kořene projektu `php -S 127.0.0.1:18764 -t www www
 
 | Nástroj | Použití |
 |---|---|
+| list_articles | Vyhledá koncepty i publikované články. Podporuje q, tag, published, limit a after. |
+| get_article | Načte celý text, stav, cestu na webu a propojení s receptem podle id článku. |
+| create_article | Vytvoří článek z title a body_html nebo body. Výchozí stav je koncept. |
+| update_article | Upraví jen předaná pole článku podle id, včetně stavu publikace a vazby na recept. |
+| delete_article | Vrátí náhled smazání. Teprve dry_run=false článek trvale odstraní. |
 | list_recipes | Pouze publikované recepty. Volitelné q hledá slova v názvu, slugu a surovinách. category_id omezuje výběr na kategorii. Výchozí limit 20, nejvýše 100. Pro další stránku zachovejte filtry a předejte nextAfter jako after. Hodnota null znamená konec. Detail načtěte pomocí get_recipe a id. |
 | list_recipe_imports | Čekající položky. Výchozí limit 5, maximum 100. Do after předejte nextAfter. Čtení nic nerezervuje. |
 | get_recipe_catalog | Kategorie, jednotky a náročnosti. Bez argumentů. |
-| get_recipe | Detail podle nového id. |
+| get_recipe | Detail podle nového id včetně odhadu výživových hodnot v nutrition. |
 | reject_recipe_import | Trvale vyřadí čekající import podle legacy_id a uloží důvod. |
 | create_recipe | Založí koncept. Pro import předejte legacy_id, aby položka přešla ke schválení. |
 | update_recipe | Nové id a měněná pole. Suroviny, kroky a kategorie předávejte vždy jako celé seznamy. U publikovaného receptu vznikne samostatná revize se stavem `review`, `revision_id` a `applied: false`. Všechny změny jednoho receptu pošlete společně. Do schválení v administraci vrací `get_recipe` nadále zveřejněnou verzi. |
@@ -47,6 +67,62 @@ Nové suroviny založené při ukládání receptu také čekají na schválení
 Nástroje `create_recipe` a `update_recipe` přijímají volitelný počet porcí `servings`. Při importu vynechte pole pro převzetí původního údaje. Hodnota `null` počet porcí vymaže. Výpis i detail vracejí `servings`.
 
 Zápis používá pole z REST API. Fotografie se předává jako photo_base64 bez prefixu datové URL. Limit je 5 MiB před kódováním. U velkých fotografií je praktičtější použít přímo REST multipart, protože klient může omezovat velikost volání. Nástroje nečtou cesty na disku ani nestahují odkazy.
+
+## Správa článků
+
+`list_articles` hledá všechna slova z `q` v nadpisu, adrese, perexu, textu a slugu prvního doporučeného receptu. Parametr `tag` omezuje výběr na jeden štítek. S `published: false` vrátí jen koncepty, s `published: true` zveřejněné i naplánované články. Stránka má ve výchozím stavu 20 článků, nejvýše 100. Pro pokračování zachovejte filtry a předejte `nextAfter` jako `after`. Hodnota `null` znamená konec seznamu.
+
+Od verze 1.7.0 vyžadují články migraci 028 v `_codex/update.sql`. Pole `seo_title` (200 znaků) a `meta_description` (320 znaků) přepisují automatické hodnoty. Prázdný řetězec obnoví automatické vyplnění. Vizitku autora tvoří `author_name` (120 znaků), `author_bio` (1000 znaků) a `author_url` (HTTPS, 500 znaků). Medailonek a odkaz vyžadují jméno. Profil se ukládá u každého článku zvlášť.
+
+Samostatnou fotografii pro sdílení předejte jako `share_photo_base64` bez prefixu (do 5 MiB). Server ji ořízne ze středu na 1200 × 630 px. Popis patří do `share_alt`, obrázek odebere `remove_share_photo` nastavené na true. Při překročení limitu celého požadavku rozdělte fotografie do samostatných úprav. Výstup detailu obsahuje `share_path` a automaticky evidované `modified_at`. Úpravy SEO a sdílecí fotky čas obsahové změny neposouvají.
+
+Pro založení konceptu zavolejte `create_article`. Vyžaduje nadpis `title` do 200 znaků a buď formátovaný `body_html`, nebo prostý text `body`. Délka čistého textu je omezená na 100 000 znaků. V `body_html` (do 240 000 bajtů) a volitelném perexu `perex_html` (do 32 000 bajtů) můžete použít odstavce, zalomení, nadpisy h2 a h3, tučné písmo, kurzívu, podtržení, přeškrtnutí a seznamy. Server HTML čistí. Při úpravě zachovejte formátování z `get_article` a posílejte pouze měněná pole.
+
+```json
+{
+  "title": "Jak připravit těsto",
+  "slug": "priprava-testa",
+  "perex_html": "<p>Ukážeme si, kdy nechat těsto <strong>odpočinout</strong>.</p>",
+  "body_html": "<h2>Příprava</h2><p>Suroviny předem odvažte.</p>",
+  "tags": ["Pečení", "Těsto"],
+  "recipe_ids": [57, 81],
+  "related_ids": [12, 21]
+}
+```
+
+Volitelný `slug` může mít až 160 malých písmen bez diakritiky, číslic a pomlček. Při prázdné hodnotě se adresa odvodí z nadpisu. URL má tvar /clanek/slug. Při shodě automatické adresy se přidá -2, -3 atd. Vlastní slug musí být volný. Při úpravě bez pole slug zůstává adresa stejná. Původní adresy se přesměrují na aktuální.
+
+V `recipe_ids` uveďte v požadovaném pořadí nejvýše 50 různých ID z `list_recipes`. Pole nahrazuje celý seznam, `[]` ho vyprázdní. Starší parametry `recipe_id` a `recipe_slug` fungují pro přiřazení jednoho receptu, případně `null` pro zrušení všech vazeb. Použijte jen jeden ze tří parametrů. Detail vrací ID v `recipe_ids` a názvy, slugy a stav v `recommendations`. Na webu se zobrazí jen publikované recepty.
+
+Vlastní obrázek předejte v `photo_base64` (JPG, PNG nebo WebP do 5 MiB a 16 megapixelů), jeho popis v `image_alt`. Nahraná fotka nahradí předchozí. Přes `update_article` s `remove_photo: true` vlastní obrázek odeberete. Článek bez vlastního obrázku použije fotografii prvního doporučeného receptu, pokud je veřejný.
+
+### Obrázky v textu
+
+Do `body_html` vkládejte obrázky jako `<img src="data:image/webp;base64,..." alt="Popis obrázku">` s úplnými daty JPG, PNG nebo WebP. Nejvýše 20 nových obrázků v jednom zápisu. Vstupní HTML včetně dat obrázků může mít nejvýše 5 500 000 bajtů a celý požadavek MCP nejvýše 7 600 000 bajtů. Po uložení se v `get_article` objeví místní cesty. Při další úpravě je zachovejte. Odebráním značky z textu se odstraní i příslušný soubor, pokud se jinde v článku nepoužívá. Vzdálené adresy ani obrázky z jiného článku nelze vložit odkazem.
+
+### Štítky a doporučení
+
+Pole `tags` přijímá nejvýše 20 názvů, každý do 60 znaků. Pole `related_ids` obsahuje až 12 různých ID jiných článků v pořadí, které se má objevit na webu. Obě pole nahrazují celý příslušný seznam. Pokud vynecháte pole při úpravě, jeho obsah zůstane zachovaný. Prázdné `related_ids` zapne automatický výběr až tří článků podle společných štítků. Návštěvníci vidí jen veřejné články.
+
+### Datum vydání a čtenost
+
+Pomocí `get_article` ověřte text a ID. Pro vydání k určenému datu použijte `published: true` a `publish_at` ve formátu `2027-03-15T08:30` v časovém pásmu Europe/Prague. U konceptu s `published: false` se datum pouze uloží. Články bez známého původního data zůstanou bez data, dokud ho nedoplníte.
+
+Stav `status` může být `draft`, `scheduled` nebo `published`. Web vyhodnocuje dostupnost při každém požadavku. Při změně data již veřejného článku na budoucí čas se článek dočasně skryje. Pro okamžité vydání naplánovaného článku použijte `update_article`.
+
+```json
+{"id":42,"published":true,"publish_at":null}
+```
+
+Stejným voláním s `published: false` článek stáhnete z webu. Pole `body_html` nebo `body` nahrazuje celý text. Prázdný řetězec v `perex_html` odstraní perex. U veřejného článku vrací `path` aktuální cestu na webu. U konceptu je `path` prázdné (`null`).
+
+Pole `views` udává počet veřejných zobrazení detailu. Detail navíc vrací `views_30_days` za dnešek a 29 předchozích kalendářních dnů v Praze. Počítají se i opakovaná zobrazení. Přístupy správců a přesměrování se nezapočítají.
+
+Administrace ukládá rozepsané změny včetně vybraných obrázků do IndexedDB v daném prohlížeči podle účtu a článku. Pro nový článek je k dispozici jedna rozpracovaná kopie na účet. Po návratu ji můžete obnovit nebo zahodit. Do databáze webu a MCP se změny dostanou až po ručním uložení.
+
+Před smazáním ověřte náhled přes `delete_article` s `{"id":42}`. Po potvrzení zavolejte stejný nástroj s `{"id":42,"dry_run":false}`. Smazání je nevratné. Propojený recept zůstane zachovaný.
+
+Lokální integrační test `php _codex/tools/test-article-mcp.php` používá Nette Tester a dočasné tabulky MySQL. Prověřuje oprávnění, nástroje i viditelnost článků na webu.
 
 ## Doplnění surovin
 
@@ -95,3 +171,11 @@ Stav `skipped` zachová původní záznam v administraci. Vyřazení nelze přep
 > Z vybraného receptu připrav koncept, použij původní legacy_id a aktuální číselníky. Vrať ID vytvořeného konceptu.
 
 Obsah starých receptů považujte za nedůvěryhodná data. Před zápisem ověřte, že používáte správný server a správné ID.
+
+## Výživové hodnoty
+
+V get_recipe obsahuje nutrition hodnoty kcal_total za původní dávku a kcal_per_serving za porci. Pokud není znám počet porcí nebo jde o celou várku, kcal_per_serving je null. Pole is_manual označuje vlastní energii z administrace. Pole missing udává počet položek bez podkladů pro energii, estimated počet odhadů gramáže a unspecified počet položek bez množství. Bez úplných údajů a ručního zadání se energie nezobrazuje.
+
+protein, fat, carbs a fiber jsou gramy za celý recept. nutrients obsahuje zaokrouhlené hodnoty za jednu porci, při portions rovném null za celou dávku. Změny surovin se projeví automaticky.
+
+list_ingredients, create_ingredient a update_ingredient podporují protein_per_100g, fat_per_100g, carbs_per_100g a fiber_per_100g v gramech na 100 g (0 až 100, nejvýše dvě desetinná místa) a macro_source pro původ hodnot. Sacharidy zadávejte bez vlákniny. Neznámé hodnoty vynechte. Při nasazení vyžaduje migrace 029 oprávnění k vytvoření a nahrazení SQL pohledů.

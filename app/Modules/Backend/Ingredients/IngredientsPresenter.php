@@ -128,6 +128,12 @@ final class IngredientsPresenter extends BackendPresenter
 		$form->addText('energy', 'Energetická hodnota (kcal / 100 g)')
 			->setHtmlAttribute('inputmode', 'decimal')
 			->addRule(Form::Pattern, 'Použijte číslo s nejvýše dvěma desetinnými místy.', '[0-9]{1,5}(?:[.,][0-9]{1,2})?');
+		foreach (['protein_per_100g' => 'Bílkoviny', 'fat_per_100g' => 'Tuky', 'carbs_per_100g' => 'Sacharidy', 'fiber_per_100g' => 'Vláknina'] as $key => $label) {
+			$form->addText($key, $label . ' (g / 100 g)')
+				->setHtmlAttribute('inputmode', 'decimal')
+				->addRule(Form::Pattern, 'Zadejte 0 až 100 g na dvě desetinná místa.', '(?:[0-9]{1,2}(?:[.,][0-9]{1,2})?|100(?:[.,]0{1,2})?)');
+		}
+		$form->addText('macro_source', 'Zdroj živin', maxLength: 255);
 		$form->addText('source', 'Zdroj hodnoty', maxLength: 255)
 			->addRule(Form::MaxLength, 'Zdroj může mít nejvýše %d znaků.', 255);
 		$form->addUpload('photo', 'Fotografie')
@@ -144,6 +150,11 @@ final class IngredientsPresenter extends BackendPresenter
 			$form->setDefaults([
 				'name' => $this->ingredient->name,
 				'energy' => $this->ingredient->kcal_per_100g,
+				'protein_per_100g' => $this->ingredient->protein_per_100g,
+				'fat_per_100g' => $this->ingredient->fat_per_100g,
+				'carbs_per_100g' => $this->ingredient->carbs_per_100g,
+				'fiber_per_100g' => $this->ingredient->fiber_per_100g,
+				'macro_source' => $this->ingredient->macro_source,
 				'source' => $this->ingredient->nutrition_source,
 			]);
 		}
@@ -164,6 +175,10 @@ final class IngredientsPresenter extends BackendPresenter
 			'nutrition_source' => $values['source'],
 			'is_approved' => (int) $values['approved'],
 		];
+		foreach (['protein_per_100g', 'fat_per_100g', 'carbs_per_100g', 'fiber_per_100g'] as $key) {
+			$fields[$key] = $values[$key] === '' ? null : str_replace(',', '.', $values[$key]);
+		}
+		$fields['macro_source'] = $values['macro_source'];
 		$newPhoto = null;
 		$storePhoto = null;
 		if ($values['photo']->isOk()) {

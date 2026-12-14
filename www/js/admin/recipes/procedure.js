@@ -1,4 +1,4 @@
-if (typeof Quill === 'function') {
+if (typeof Quill === 'function' && document.querySelector('#recipe-procedure-editor')) {
 	const data = document.querySelector('#recipe-procedure-data');
 	const fieldset = document.querySelector('#recipe-procedure-editor');
 	const sections = fieldset.querySelector('[data-procedure-sections]');

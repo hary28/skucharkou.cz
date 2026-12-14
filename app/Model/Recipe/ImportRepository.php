@@ -60,13 +60,13 @@ final class ImportRepository
 		}
 		$total = (int) $this->db->fetchField('SELECT COUNT(*) FROM recipe_imports' . $where, ...$params);
 		$page = max(1, min($page, (int) ceil($total / $limit)));
-		$rows = $this->db->fetchAll(
+		$rows = PhotoStorageService::expand('recipes', $this->db->fetchAll(
 			'SELECT legacy_id, title, views, status, has_photo, recipe_id, x.reason, x.duplicate_of_recipe_id,
 				(SELECT r.image_path FROM recipes r WHERE r.id = i.recipe_id) AS image_path
 			 FROM recipe_imports i LEFT JOIN recipe_import_rejections x USING (legacy_id)' . $where
 			. ' ORDER BY views DESC, legacy_id DESC LIMIT ? OFFSET ?',
 			...[...$params, $limit, ($page - 1) * $limit],
-		);
+		));
 		return [$rows, $total];
 	}
 }
