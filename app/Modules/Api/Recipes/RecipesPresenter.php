@@ -129,7 +129,7 @@ final class RecipesPresenter implements IPresenter
 		if (strlen($key) >= 32 && hash_equals('Bearer ' . $key, $header)) {
 			return OAuth::ContentScopes;
 		}
-		if ($mcp && preg_match('~^Bearer ([A-Za-z0-9_-]{43})$~iD', $header, $match) && ($scopes = $this->oauth->accessScopes($match[1]))) {
+		if ($mcp && ($scopes = $this->oauth->bearerScopes($header))) {
 			return $scopes;
 		}
 		if (!$mcp && strlen($key) < 32) {

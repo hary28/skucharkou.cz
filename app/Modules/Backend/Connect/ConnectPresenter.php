@@ -63,7 +63,7 @@ final class ConnectPresenter extends BackendPresenter
 			} else {
 				$params['error'] = 'access_denied';
 			}
-			$this->redirectUrl(OAuth::Callback . '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986), 303);
+			$this->redirectUrl(OAuth::redirectUrl($pending, $params), 303);
 		};
 		return $form;
 	}

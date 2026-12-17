@@ -49,6 +49,9 @@ final class RecipeRevisionRepository
 		if (!$base['is_published']) {
 			throw new \DomainException('Recept už není publikovaný.');
 		}
+		if (isset($fields['slug'])) {
+			$this->recipes->checkRedirectOwner($fields['slug'], $id);
+		}
 		if (isset($fields['slug']) && $this->db->fetchField('SELECT id FROM recipes WHERE slug = ? AND id <> ?', $fields['slug'], $id)) {
 			throw new \DomainException('Recept s touto adresou už existuje.');
 		}

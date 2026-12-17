@@ -22,7 +22,7 @@ $articles = $container->getByType(ArticleManagementService::class);
 $recipes = $container->getByType(RecipeImportService::class);
 
 // All writes below use connection-local temporary tables, never the application's rows.
-foreach (['articles', 'article_paths', 'article_recipes', 'article_tags', 'article_daily_views', 'article_related', 'mcp_clients', 'mcp_grants', 'mcp_used_refresh'] as $table) {
+foreach (['ingredients', 'ingredient_aliases', 'nutrition_weights', 'articles', 'article_paths', 'article_recipes', 'article_tags', 'article_daily_views', 'article_related', 'mcp_clients', 'mcp_grants', 'mcp_used_refresh'] as $table) {
 	$db->query("CREATE TEMPORARY TABLE test_$table LIKE $table");
 	$db->query("ALTER TABLE test_$table RENAME TO $table");
 }
@@ -32,20 +32,26 @@ $db->query('CREATE TEMPORARY TABLE users (id INT PRIMARY KEY, session_version IN
 $db->query("INSERT INTO users VALUES (1, 1, 1, 'admin')");
 
 $client = $oauth->register(['redirect_uris' => [OAuth::Callback], 'token_endpoint_auth_method' => 'none'], '127.0.0.1');
-$authorize = function (string $scope) use ($client, $oauth): array {
+$authorize = function (string $scope, string $redirect = OAuth::Callback, ?string $tokenRedirect = null) use ($client, $oauth): array {
 	$verifier = bin2hex(random_bytes(32));
 	$request = $oauth->authorization([
-		'client_id' => $client['client_id'], 'scope' => $scope, 'redirect_uri' => OAuth::Callback,
+		'client_id' => $client['client_id'], 'scope' => $scope, 'redirect_uri' => $redirect,
 		'response_type' => 'code', 'resource' => OAuth::Resource, 'code_challenge_method' => 'S256',
 		'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='),
 	]);
-	$tokens = $oauth->exchange([
+	$exchange = [
 		'grant_type' => 'authorization_code', 'code' => $oauth->approve($request, 1, 1),
 		'client_id' => $client['client_id'], 'resource' => OAuth::Resource,
-		'redirect_uri' => OAuth::Callback, 'code_verifier' => $verifier,
-	], null);
+		'redirect_uri' => $tokenRedirect ?? $request['redirect_uri'], 'code_verifier' => $verifier,
+	];
+	if ($redirect !== OAuth::Callback) {
+		Assert::same(OAuth::Callback . '?windowId=1&state=a%26b', OAuth::redirectUrl($request, ['state' => 'a&b']));
+		Assert::exception(fn() => $oauth->exchange(['redirect_uri' => OAuth::Callback] + $exchange, null),
+			DomainException::class, 'invalid_grant');
+	}
+	$tokens = $oauth->exchange($exchange, null);
 	Assert::same($scope, $tokens['scope']);
-	Assert::same(3600, $tokens['expires_in']);
+	Assert::same(86400, $tokens['expires_in']);
 	return $tokens;
 };
 
@@ -53,8 +59,27 @@ $refresh = static fn(array $pair, array $extra = []) => $oauth->exchange($extra 
 	'grant_type' => 'refresh_token', 'refresh_token' => $pair['refresh_token'], 'client_id' => $client['client_id'],
 ], null);
 
+parse_str('redirect_uri=' . OAuth::Callback . '%253FwindowId%253D1', $ide);
+$authorize('articles recipes', $ide['redirect_uri']);
+$authorize('articles recipes', $ide['redirect_uri'], OAuth::Callback . '%253FwindowId%253D1');
+$authorize('articles recipes', $ide['redirect_uri'], rawurlencode($ide['redirect_uri']));
+foreach (['?windowId=2', '%253FwindowId%253D1%2526next%253Dx', '%253FwindowId%253D1%2523fragment'] as $suffix) {
+	Assert::exception(fn() => $authorize('recipes', $ide['redirect_uri'], OAuth::Callback . $suffix),
+		DomainException::class, 'invalid_grant');
+}
+foreach (['?windowId=1&next=x', '%3FwindowId%3D1%26next%3Dx', '#fragment', '/other'] as $suffix) {
+	Assert::exception(fn() => $authorize('recipes', OAuth::Callback . $suffix), DomainException::class, 'invalid_request');
+}
 $first = $authorize('recipes offline_access');
 $second = $authorize('articles');
+Assert::same([], $oauth->bearerScopes(''));
+Assert::same([], $oauth->bearerScopes('Bearer malformed'));
+Assert::same(['recipes'], $oauth->bearerScopes('Bearer ' . $first['access_token']));
+$remaining = $db->fetchField('SELECT access_until FROM mcp_grants WHERE access_hash = ?', hash('sha256', $first['access_token'])) - time();
+Assert::true($remaining > 86340 && $remaining <= 86400);
+$db->query('UPDATE users SET session_version = 2 WHERE id = 1');
+Assert::same([], $oauth->accessScopes($first['access_token']));
+$db->query('UPDATE users SET session_version = 1 WHERE id = 1');
 Assert::same(['recipes'], $oauth->accessScopes($first['access_token']));
 $db->query('UPDATE mcp_grants SET access_until = ?, expires = ? WHERE access_hash = ?',
 	time() - 1, time() + 120, hash('sha256', $first['access_token']));
@@ -62,7 +87,8 @@ Assert::same([], $oauth->accessScopes($first['access_token']));
 Assert::exception(fn() => $refresh($first, ['scope' => 'articles']), DomainException::class, 'invalid_scope');
 $now = time();
 $next = $refresh($first, ['scope' => 'offline_access recipes']);
-Assert::same(3600, $next['expires_in']);
+Assert::same(86400, $next['expires_in']);
+Assert::true($db->fetchField('SELECT access_until FROM mcp_grants WHERE access_hash = ?', hash('sha256', $next['access_token'])) >= $now + 86400);
 Assert::true($next['refresh_token'] !== $first['refresh_token']);
 Assert::same(['recipes'], $oauth->accessScopes($next['access_token']));
 $expiry = $db->fetchField('SELECT expires FROM mcp_grants WHERE refresh_hash = ?', hash('sha256', $next['refresh_token']));
@@ -74,6 +100,7 @@ Assert::same(['articles'], $oauth->accessScopes($second['access_token']));
 $third = $refresh($second);
 Assert::same(['articles'], $oauth->accessScopes($third['access_token']));
 $db->query('UPDATE mcp_grants SET expires = ? WHERE refresh_hash = ?', time() - 1, hash('sha256', $third['refresh_token']));
+Assert::same([], $oauth->accessScopes($third['access_token']));
 Assert::exception(fn() => $refresh($third), DomainException::class, 'invalid_grant');
 
 $connect = function (string $scope) use ($authorize, $refresh, $oauth, $recipes, $articles): RecipeMcpServer {
@@ -127,6 +154,25 @@ $run = static function (string $tool, array $args = []) use ($server, $call): ar
 	Assert::false($response['result']['isError']);
 	return $response['result']['structuredContent'];
 };
+$nutrition = [
+	'grams_per_piece' => 58.125,
+	'protein_per_100g' => 12.35, 'fat_per_100g' => 0.0, 'carbs_per_100g' => 40.5,
+	'fiber_per_100g' => 3.2, 'macro_source' => 'Etiketa', 'kcal_per_100g' => 218.0, 'nutrition_source' => 'Obal',
+];
+foreach (['create_ingredient', 'update_ingredient'] as $tool) {
+	Assert::same([], array_diff_key($nutrition, (array) $catalog[$tool]['inputSchema']['properties']));
+}
+$ingredient = $run('create_ingredient', ['name' => 'Test živin'] + $nutrition);
+Assert::equal($nutrition, array_intersect_key($ingredient, $nutrition));
+$change = ['fiber_per_100g' => 4.25, 'macro_source' => 'Nová etiketa'];
+$updated = $run('update_ingredient', ['id' => $ingredient['id']] + $change);
+Assert::equal($change + $nutrition, array_intersect_key($updated, $nutrition));
+Assert::false($updated['approved']);
+$piece = ['id' => $ingredient['id']];
+Assert::same(60.0, $run('update_ingredient', $piece + ['grams_per_piece' => 60])['grams_per_piece']);
+Assert::true($call($server, 'update_ingredient', $piece + ['grams_per_piece' => -1])['result']['isError']);
+Assert::same(60.0, $run('list_ingredients')['items'][0]['grams_per_piece']);
+Assert::null($run('update_ingredient', $piece + ['grams_per_piece' => null])['grams_per_piece']);
 
 $draft = $run('create_article', ['title' => 'Pečení', 'body' => "Těsto\nNáplň", 'recipe_slug' => 'kolac']);
 $id = ['id' => $draft['id']];

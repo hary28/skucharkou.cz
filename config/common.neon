@@ -21,6 +21,7 @@ database:
 session:
 	name: skucharkou_session
 	savePath: %tempDir%
+	gcMaxlifetime: 86400  # Keep session data for 24 hours, without a persistent cookie.
 	useStrictMode: yes
 
 
@@ -41,7 +42,7 @@ security:
 			- [admin, userManagement]
 			- [admin, recipeManagement]
 	authentication:
-		expiration: 30 minutes
+		expiration: 12 hours
 		persistIdentity: no
 
 

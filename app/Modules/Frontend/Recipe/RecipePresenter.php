@@ -68,16 +68,28 @@ final class RecipePresenter extends SessionPresenter
 	}
 
 
-	public function renderDetail(string $slug): void
+	public function actionDetail(string $slug): void
 	{
 		$response = $this->getHttpResponse();
 		$response->setExpiration(null);
 		$user = $this->getUser();
 		$recipe = $this->recipes->findBySlug($slug, includeDrafts: $user->isLoggedIn() && $user->isAllowed('recipeManagement'));
 		if (!$recipe) {
+			$canonical = $this->recipes->redirectSlug($slug);
+			if ($canonical !== null) {
+				$this->redirectUrl($this->link('detail', ['slug' => $canonical]), 301);
+			}
 			$this->error('Recept nebyl nalezen.');
 		}
 
+		$this->template->recipe = $recipe;
+	}
+
+
+	public function renderDetail(): void
+	{
+		$recipe = $this->template->recipe;
+		$response = $this->getHttpResponse();
 		$preview = !$recipe->is_published;
 		if ($preview) {
 			$response->setHeader('Cache-Control', 'private, no-store');
@@ -87,7 +99,6 @@ final class RecipePresenter extends SessionPresenter
 		}
 		$this->template->preview = $preview;
 		$id = (int) $recipe->id;
-		$this->template->recipe = $recipe;
 		$this->template->recipeCategories = $this->categories->forRecipe($id);
 		if (!$preview && $this->getHttpRequest()->isMethod('GET')) {
 			$this->recipes->recordView($id);

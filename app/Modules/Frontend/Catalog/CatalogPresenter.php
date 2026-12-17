@@ -65,15 +65,16 @@ final class CatalogPresenter extends SessionPresenter
 		}
 		$include = PantryService::ingredientFilters($include);
 		$exclude = PantryService::ingredientFilters($exclude);
-		[$rows, $missing] = $this->pantry->find($include, $exclude, 4, ($page - 1) * 3);
+		$perPage = 21;
+		[$rows, $missing] = $this->pantry->find($include, $exclude, $perPage + 1, ($page - 1) * $perPage);
 		$this->setView('tips');
 		$this->template->guideSteps = $this->guide->questions();
 		$this->template->heading = 'Z vaší lednice';
 		$this->template->include = $include;
 		$this->template->exclude = $exclude;
 		$this->template->missing = $include ? $missing : null;
-		$this->template->recipes = array_slice($rows, 0, 3);
-		$this->template->hasMore = count($rows) > 3 && $page < 10000;
+		$this->template->recipes = array_slice($rows, 0, $perPage);
+		$this->template->hasMore = count($rows) > $perPage && $page < 10000;
 		$this->template->page = $page;
 	}
 

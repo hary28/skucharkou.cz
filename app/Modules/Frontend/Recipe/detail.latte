@@ -53,6 +53,7 @@
 							</span>
 							<span n:if="$nutrition['kcal_total'] !== null" class="recipe-energy" title="Orientační energetická hodnota {$nutrition['portions'] ? 'na porci' : 'na dávku'}">
 								{include energyIcon}
+								{if !empty($nutrition['is_partial']) && !$nutrition['is_manual']}≈ {/if}
 								{if $nutrition['portions']}
 									{$nutrition['kcal_per_serving']} kcal
 								{else}
@@ -146,7 +147,15 @@
 								<dd><span n:attr="data-dose-value: !$nutrition['portions'] ? $nutrition[$key] : null" data-decimals="1">{str_replace('.', ',', (string) $nutrient['grams'])}</span> g</dd>
 							</div>
 						</dl>
-						<small>{if $nutrition['unspecified']}Hodnoty jsou orientační.{else}Hodnoty se mohou lišit podle použitých surovin a přípravy.{/if}</small>
+						<small>
+							{if !empty($nutrition['is_partial'])}
+								Hodnoty jsou orientační. Do výpočtu se započítaly jen suroviny se známou hmotností a příslušnou výživovou hodnotou.
+							{elseif $nutrition['unspecified'] || $nutrition['estimated']}
+								Hodnoty jsou orientační.
+							{else}
+								Hodnoty se mohou lišit podle použitých surovin a přípravy.
+							{/if}
+						</small>
 					</div>
 				</details>
 			</section>

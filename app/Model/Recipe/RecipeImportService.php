@@ -170,7 +170,9 @@ final class RecipeImportService
 		}
 		$params[] = $limit + 1;
 		$items = PhotoStorageService::expand('ingredients', $this->db->fetchAll(
-			'SELECT * FROM ingredients WHERE ' . implode(' AND ', $where) . ' ORDER BY id LIMIT ?', ...$params,
+			"SELECT ingredients.*, (SELECT grams FROM nutrition_weights
+				WHERE ingredient_id = ingredients.id AND recipe_id = 0 AND unit_code = 'ks') AS grams_per_piece
+				FROM ingredients WHERE " . implode(' AND ', $where) . ' ORDER BY id LIMIT ?', ...$params,
 		));
 		$more = count($items) > $limit;
 		if ($more) {
@@ -194,6 +196,7 @@ final class RecipeImportService
 		return [
 			'id' => (int) $row->id,
 			'name' => $row->name,
+			'grams_per_piece' => isset($row->grams_per_piece) ? (float) $row->grams_per_piece : null,
 			'kcal_per_100g' => $row->kcal_per_100g === null ? null : (float) $row->kcal_per_100g,
 			'nutrition_source' => $row->nutrition_source,
 			'macro_source' => $row->macro_source,
@@ -217,11 +220,14 @@ final class RecipeImportService
 			$row = $this->db->fetch('SELECT * FROM ingredients WHERE id = ? FOR UPDATE', $id)
 				?? throw new BadRequestException('Surovina nebyla nalezena.', 404);
 			$fields = $this->ingredientFields($data);
+			unset($fields['grams_per_piece']);
 			$name = $fields['name'] ?? $row->name;
-			$previous = $this->ingredientRepository->save(
-				$id, $fields, $photo ? static fn(int $id) => $store('ingredients', $id, $name) : null,
-			);
-			return $this->ingredientData($this->ingredientRepository->find($id, false));
+			if ($fields || $photo) {
+				$previous = $this->ingredientRepository->save(
+					$id, $fields, $photo ? static fn(int $id) => $store('ingredients', $id, $name) : null,
+				);
+			}
+			return $this->savedIngredient($id, $data);
 		});
 		if ($previous && !$this->db->fetchField('SELECT 1 FROM ingredients WHERE image_path = ? LIMIT 1', $previous)) {
 			$this->photos->remove($previous);
@@ -230,10 +236,33 @@ final class RecipeImportService
 	}
 
 
+	private function savedIngredient(int $id, array $data): array
+	{
+		$where = "ingredient_id = ? AND recipe_id = 0 AND unit_code = 'ks'";
+		if (array_key_exists('grams_per_piece', $data)) {
+			$this->db->query("DELETE FROM nutrition_weights WHERE $where", $id);
+			if ($data['grams_per_piece'] !== null) {
+				$this->db->query('INSERT INTO nutrition_weights', [
+					'ingredient_id' => $id, 'recipe_id' => 0, 'unit_code' => 'ks', 'grams' => $data['grams_per_piece'],
+				]);
+			}
+		}
+		$row = $this->ingredientRepository->find($id, false);
+		$row->grams_per_piece = $this->db->fetchField("SELECT grams FROM nutrition_weights WHERE $where", $id);
+		return $this->ingredientData($row);
+	}
+
+
 	private function ingredientFields(array $data): array
 	{
-		$this->fields($data, ['name', 'kcal_per_100g', 'nutrition_source', 'macro_source',
+		$this->fields($data, ['name', 'kcal_per_100g', 'nutrition_source', 'macro_source', 'grams_per_piece',
 			'protein_per_100g', 'fat_per_100g', 'carbs_per_100g', 'fiber_per_100g']);
+		if (isset($data['grams_per_piece'])) {
+			$value = $data['grams_per_piece'];
+			if ((!is_int($value) && !is_float($value)) || $value <= 0 || $value > 9999999.999 || round($value, 3) != $value) {
+				throw new \InvalidArgumentException('Zadejte kladnou hmotnost kusu v gramech s nejvýše třemi desetinnými místy.');
+			}
+		}
 		if (array_key_exists('macro_source', $data)) {
 			$data['macro_source'] = $this->text($data['macro_source'], 255);
 		}
@@ -281,12 +310,12 @@ final class RecipeImportService
 				'is_approved' => 0,
 				'kcal_per_100g' => $energy,
 				'nutrition_source' => $data['nutrition_source'],
-			] + $data);
+			] + array_diff_key($data, ['grams_per_piece' => true]));
 			$id = (int) $this->db->getInsertId();
 			if ($path = $store('ingredients', $id, $name)) {
 				$this->db->query('UPDATE ingredients SET image_path = ? WHERE id = ?', PhotoStorageService::filename('ingredients', $id, $path), $id);
 			}
-			return ['id' => $id, 'name' => $name, 'image_path' => $path, 'approved' => false];
+			return $this->savedIngredient($id, $data);
 		});
 	}
 

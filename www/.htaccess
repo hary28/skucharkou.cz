@@ -41,6 +41,10 @@ Require all granted
 	RewriteCond %{REQUEST_METHOD} !^(GET|HEAD)$
 	RewriteRule ^ https://www.skucharkou.cz%{ENV:PUBLIC_PATH} [R=308,L,NE]
 
+	# Send the old gingerbread recipe directly to its published HTTPS address.
+	RewriteCond %{ENV:PUBLIC_PATH} ^/recept/2530-babiccin-domaci-pernik/?$
+	RewriteRule ^ https://www.skucharkou.cz/recept/babiccin-domaci-pernik [R=301,L]
+
 	RewriteCond %{ENV:PUBLIC_PATH} !^$
 	RewriteRule ^ https://www.skucharkou.cz%{ENV:PUBLIC_PATH} [R=301,L,NE]
 

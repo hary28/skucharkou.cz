@@ -8,9 +8,13 @@ use Nette\Database\Row;
 
 final class McpOAuthService
 {
+	private const AccessLifetime = 86400;
+	private const RefreshLifetime = 90 * 86400;
+
 	public const Issuer = 'https://www.skucharkou.cz';
 	public const Resource = self::Issuer . '/api/mcp';
 	public const Callback = 'https://chatgpt.com/connector_platform_oauth_redirect';
+	private const WindowCallback = self::Callback . '?windowId=1';
 	public const Methods = ['none', 'client_secret_post', 'client_secret_basic'];
 	public const ContentScopes = ['recipes', 'articles'];
 	public const Scopes = [...self::ContentScopes, 'offline_access'];
@@ -60,6 +64,29 @@ final class McpOAuthService
 	}
 
 
+	private static function callback(mixed $uri): ?string
+	{
+		if (!is_string($uri) || strlen($uri) > 512) {
+			return null;
+		}
+		// The token POST may retain both encoding layers of the IDE callback.
+		// Only return a fixed destination, never the supplied URL.
+		$decoded = rawurldecode(rawurldecode($uri));
+		return match ($decoded) {
+			self::Callback => self::Callback,
+			self::WindowCallback => self::WindowCallback,
+			default => null,
+		};
+	}
+
+
+	public static function redirectUrl(array $pending, array $params): string
+	{
+		$uri = self::callback($pending['redirect_uri'] ?? self::Callback) ?? throw new \DomainException('invalid_request');
+		return $uri . ($uri === self::Callback ? '?' : '&') . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+	}
+
+
 	public function authorization(array $query): array
 	{
 		$id = $query['client_id'] ?? '';
@@ -67,7 +94,7 @@ final class McpOAuthService
 		$challenge = $query['code_challenge'] ?? '';
 		$scope = $query['scope'] ?? implode(' ', self::ContentScopes);
 		if (!is_string($id) || !is_string($state) || strlen($state) > 2048 || !is_string($scope)
-			|| ($query['redirect_uri'] ?? null) !== self::Callback
+			|| ($callback = self::callback($query['redirect_uri'] ?? null)) === null
 			|| ($query['response_type'] ?? null) !== 'code'
 			|| ($query['resource'] ?? null) !== self::Resource
 			|| ($query['code_challenge_method'] ?? null) !== 'S256'
@@ -79,7 +106,7 @@ final class McpOAuthService
 		if (!array_intersect(self::ContentScopes, $scopes) || array_diff($scopes, self::Scopes)) {
 			throw new \DomainException('invalid_scope');
 		}
-		return ['client' => $id, 'state' => $state, 'challenge' => $challenge, 'scope' => implode(' ', $scopes)];
+		return ['client' => $id, 'state' => $state, 'challenge' => $challenge, 'scope' => implode(' ', $scopes), 'redirect_uri' => $callback];
 	}
 
 
@@ -92,37 +119,94 @@ final class McpOAuthService
 			'session_version' => $version,
 			'challenge' => $request['challenge'],
 			'scope' => $request['scope'],
-			'code_hash' => hash('sha256', $code),
+			'code_hash' => self::codeHash($code, $request['redirect_uri'] ?? self::Callback),
 			'expires' => time() + 120,
 		]);
+		self::logEvent('mcp.oauth.approve callback=' . self::callbackLabel($request['redirect_uri'] ?? self::Callback)
+			. ' grant=' . (int) $this->db->getInsertId());
 		return $code;
+	}
+
+
+	private static function logEvent(string $event): void
+	{
+		// Tracy appends the request URL. OAuth logs must contain only controlled labels.
+		$file = dirname(__DIR__, 3) . '/log/oauth.log';
+		$line = gmdate('[Y-m-d H:i:s') . ' UTC] ' . $event . PHP_EOL;
+		if (@file_put_contents($file, $line, FILE_APPEND | LOCK_EX) === false) {
+			error_log($event);
+		}
+	}
+
+
+	private static function callbackLabel(mixed $uri): string
+	{
+		return match (self::callback($uri)) {
+			self::Callback => 'standard',
+			self::WindowCallback => 'window',
+			default => self::invalidCallbackLabel($uri),
+		};
+	}
+
+
+	private static function invalidCallbackLabel(mixed $uri): string
+	{
+		if ($uri === null) {
+			return 'missing';
+		}
+		if (!is_string($uri) || strlen($uri) > 512) {
+			return 'invalid_format';
+		}
+		$decoded = rawurldecode(rawurldecode($uri));
+		return match (true) {
+			str_starts_with($decoded, self::WindowCallback . '&') => 'extra_parameters',
+			str_starts_with($decoded, self::Callback . '?windowId=') => 'different_window',
+			str_starts_with($decoded, self::Callback . '?') => 'different_query',
+			str_starts_with($decoded, self::Callback . '%') => 'encoded_suffix',
+			str_starts_with($decoded, self::Callback) => 'unexpected_suffix',
+			default => 'different_address',
+		};
 	}
 
 
 	public function exchange(#[\SensitiveParameter] array $data, #[\SensitiveParameter] ?string $basic): array
 	{
-		if (($data['grant_type'] ?? null) !== 'refresh_token') {
-			return $this->issueTokens($data, $basic);
-		}
+		$event = match ($data['grant_type'] ?? null) {
+			'refresh_token' => 'refresh',
+			'authorization_code' => 'exchange',
+			default => 'unknown',
+		};
 
 		$status = 'server_error';
+		$grantId = null;
 		try {
-			$result = $this->issueTokens($data, $basic);
+			$result = $this->issueTokens($data, $basic, $grantId);
 			$status = 'success';
 			return $result;
 		} catch (\DomainException $e) {
 			$status = match ($e->getMessage()) {
-				'invalid_client', 'invalid_scope', 'invalid_grant' => $e->getMessage(),
+				'invalid_client', 'invalid_scope', 'invalid_grant', 'unsupported_grant_type' => $e->getMessage(),
 				default => 'server_error',
 			};
 			throw $e;
 		} finally {
-			error_log('mcp.oauth.refresh result=' . $status);
+			$details = '';
+			if ($event === 'exchange') {
+				$resource = !isset($data['resource']) ? 'missing' : ($data['resource'] === self::Resource ? 'valid' : 'invalid');
+				$details = ' callback=' . self::callbackLabel($data['redirect_uri'] ?? null) . ' resource=' . $resource;
+			}
+			if ($grantId !== null) {
+				$details .= ' grant=' . $grantId;
+			}
+			if ($status === 'success') {
+				$details .= ' expires_in=' . self::AccessLifetime;
+			}
+			self::logEvent("mcp.oauth.$event result=$status$details");
 		}
 	}
 
 
-	private function issueTokens(#[\SensitiveParameter] array $data, #[\SensitiveParameter] ?string $basic): array
+	private function issueTokens(#[\SensitiveParameter] array $data, #[\SensitiveParameter] ?string $basic, ?int &$grantId): array
 	{
 		$id = $data['client_id'] ?? '';
 		$secret = $data['client_secret'] ?? null;
@@ -148,22 +232,26 @@ final class McpOAuthService
 		if (!is_string($token) || ($data['resource'] ?? ($refresh ? self::Resource : null)) !== self::Resource) {
 			throw new \DomainException('invalid_grant');
 		}
-		$hash = hash('sha256', $token);
-		$result = $this->db->transaction(function () use ($id, $refresh, $hash, $data): array|false|null {
+		$hash = $refresh ? hash('sha256', $token) : self::codeHash($token,
+			self::callback($data['redirect_uri'] ?? null) ?? throw new \DomainException('invalid_grant'));
+		$result = $this->db->transaction(function () use ($id, $refresh, $hash, $data, &$grantId): array|false|null {
 			$field = $refresh ? 'refresh_hash' : 'code_hash';
 			$row = $this->db->fetch("SELECT g.* FROM mcp_grants g JOIN users u ON u.id = g.user_id
 				WHERE g.$field = ? AND g.client_id = ? AND g.expires > ? AND u.is_active = 1
 				AND u.role = 'admin' AND g.session_version = u.session_version FOR UPDATE", $hash, $id, time());
 			if (!$row) {
 				if ($refresh) {
-					$deleted = $this->db->query('DELETE FROM mcp_grants WHERE client_id = ? AND id IN
-						(SELECT grant_id FROM mcp_used_refresh WHERE token_hash = ?)', $id, $hash);
-					if ($deleted->getRowCount()) {
+					$used = $this->db->fetchField('SELECT g.id FROM mcp_grants g JOIN mcp_used_refresh h ON h.grant_id = g.id
+						WHERE g.client_id = ? AND h.token_hash = ? FOR UPDATE', $id, $hash);
+					if ($used !== null) {
+						$grantId = (int) $used;
+						$this->db->query('DELETE FROM mcp_grants WHERE id = ? AND client_id = ?', $grantId, $id);
 						return false; // Commit revocation before reporting the replay.
 					}
 				}
 				return null;
 			}
+			$grantId = (int) $row->id;
 			$scope = $row->scope;
 			if (isset($data['scope'])) {
 				$requested = is_string($data['scope']) ? array_unique(explode(' ', trim($data['scope']))) : [];
@@ -178,7 +266,7 @@ final class McpOAuthService
 				$this->db->query('INSERT INTO mcp_used_refresh', ['token_hash' => $hash, 'grant_id' => $row->id]);
 			} else {
 				$verifier = $data['code_verifier'] ?? '';
-				if (($data['redirect_uri'] ?? null) !== self::Callback || !is_string($verifier)
+				if (!is_string($verifier)
 					|| !preg_match('~^[a-zA-Z0-9._\~-]{43,128}$~D', $verifier)
 					|| !hash_equals($row->challenge, self::encode(hash('sha256', $verifier, true)))) {
 					return null;
@@ -187,43 +275,68 @@ final class McpOAuthService
 			$access = self::randomToken();
 			$next = self::randomToken();
 			$now = time();
-			$ttl = 3600;
 			$this->db->query('UPDATE mcp_grants SET ? WHERE id = ?', [
 				'code_hash' => null,
 				'access_hash' => hash('sha256', $access),
 				'refresh_hash' => hash('sha256', $next),
 				'scope' => $scope,
-				'access_until' => $now + $ttl,
-				'expires' => $now + 90 * 86400,
+				'access_until' => $now + self::AccessLifetime,
+				'expires' => $now + self::RefreshLifetime,
 			], $row->id);
 			return [
 				'access_token' => $access,
 				'token_type' => 'Bearer',
-				'expires_in' => $ttl,
+				'expires_in' => self::AccessLifetime,
 				'refresh_token' => $next,
 				'scope' => $scope,
 			];
 		});
 		if ($result === false) {
-			error_log('mcp.oauth.replay action=grant_revoked');
+			self::logEvent('mcp.oauth.replay action=grant_revoked grant=' . $grantId);
 			throw new \DomainException('invalid_grant');
 		}
 		return $result ?? throw new \DomainException('invalid_grant');
 	}
 
 
+	public function bearerScopes(#[\SensitiveParameter] string $header): array
+	{
+		if (!preg_match('~^Bearer ([A-Za-z0-9_-]{43})$~iD', $header, $match)) {
+			self::logEvent('mcp.oauth.access result=' . ($header === '' ? 'missing_header' : 'invalid_header'));
+			return [];
+		}
+		return $this->accessScopes($match[1]);
+	}
+
+
 	public function accessScopes(#[\SensitiveParameter] string $token): array
 	{
-		$scope = $this->db->fetchField("SELECT g.scope FROM mcp_grants g JOIN users u ON u.id = g.user_id
-			WHERE g.access_hash = ? AND g.access_until > ? AND g.expires > ? AND u.is_active = 1
-			AND u.role = 'admin' AND g.session_version = u.session_version", hash('sha256', $token), time(), time());
-		return $scope ? array_values(array_intersect(self::ContentScopes, explode(' ', $scope))) : [];
+		$now = time();
+		$row = $this->db->fetch("SELECT g.id, g.scope, CASE
+			WHEN g.expires <= ? THEN 'grant_expired'
+			WHEN g.access_until <= ? THEN 'access_expired'
+			WHEN u.is_active = 1 AND u.role = 'admin' AND g.session_version = u.session_version THEN 'success'
+			ELSE 'account_changed' END AS result
+			FROM mcp_grants g JOIN users u ON u.id = g.user_id WHERE g.access_hash = ?",
+			$now, $now, hash('sha256', $token));
+		if (!$row || $row->result !== 'success') {
+			self::logEvent('mcp.oauth.access result=' . ($row ? $row->result . ' grant=' . (int) $row->id : 'unknown_token'));
+			return [];
+		}
+		return array_values(array_intersect(self::ContentScopes, explode(' ', $row->scope)));
 	}
 
 
 	public function revoke(int $userId): void
 	{
 		$this->db->query('DELETE FROM mcp_grants WHERE user_id = ?', $userId);
+	}
+
+
+	private static function codeHash(#[\SensitiveParameter] string $code, string $callback): string
+	{
+		// Keep outstanding codes for the original callback valid across deployment.
+		return hash('sha256', $callback === self::Callback ? $code : $code . "\0" . $callback);
 	}
 
 

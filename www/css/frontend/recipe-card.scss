@@ -44,8 +44,33 @@
 		gap: 6px 16px;
 	}
 	.note {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+		margin-top: 12px;
+		padding: 10px 12px;
+		border-radius: 12px;
+		background: #fff1e9;
+		color: #663b2d;
 		font-size: 14px;
-		color: #57735c;
+		line-height: 1.45;
+		overflow-wrap: anywhere;
+
+		svg.ui-icon {
+			width: 18px;
+			height: 18px;
+			margin-top: 1px;
+		}
+		svg, strong {
+			color: var(--button-orange);
+		}
+		&.is-complete {
+			background: #e1eedc;
+
+			svg, strong {
+				color: #245338;
+			}
+		}
 	}
 
 	@media (max-width: 700px) {

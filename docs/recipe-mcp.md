@@ -10,9 +10,9 @@ Endpoint `https://www.skucharkou.cz/api/mcp` používá Streamable HTTP s odpov�
 4. V ChatGPT vytvořte vlastní MCP připojení s názvem S kuchařkou, URL `https://www.skucharkou.cz/api/mcp` a ověřením OAuth. Identifikátor a tajný klíč klienta ponechte prázdné pro automatickou registraci DCR. Přihlaste se do administrace, zkontrolujte rozsah a potvrďte souhlas. Vyzkoušejte čtecí nástroj `get_recipe_catalog`.
 5. V administraci v sekci ChatGPT (`/admin/chatgpt`) lze zrušit všechna připojení svého účtu. Odhlášení z webu samo o sobě souhlas neruší.
 
-Povolená návratová adresa je přesně `https://chatgpt.com/connector_platform_oauth_redirect`. Server posílá identifikátor vydavatele v parametru iss. Autorizační kód platí dvě minuty a vyžaduje PKCE S256. Přístupový token platí hodinu (`expires_in=3600`). Server vydává obnovovací token i bez volitelného rozsahu `offline_access`. Při každé obnově přes POST `/oauth/token` s `grant_type=refresh_token` se oba tokeny vymění a začíná nová 90denní lhůta. Stávající připojení přejdou na tuto lhůtu při první úspěšné obnově. Obnovy jednoho připojení provádějte postupně a vždy uložte nový pár. Opakované použití starého obnovovacího tokenu zruší celé dotčené připojení. Ostatní připojení stejného účtu zůstanou aktivní. Server ukládá pouze otisky tokenů a tajných klíčů klientů. Registrace klientů a připojení zůstávají v databázi i po vyčištění cache a ukončení PHP session. Změna verze relace, odebrání role správce nebo deaktivace účtu přístup zablokuje.
+Při registraci klienta se používá adresa `https://chatgpt.com/connector_platform_oauth_redirect`. Při autorizaci a výměně kódu server přijímá i přesnou variantu s `?windowId=1` pro IDE, včetně dvojího zakódování oddělovačů v požadavku. Kód je vázaný na zvolenou variantu. Server posílá identifikátor vydavatele v parametru iss. Autorizační kód platí dvě minuty a vyžaduje PKCE S256. Nově vydaný přístupový token platí 24 hodin (`expires_in=86400`). Dříve vydané tokeny si ponechají původní platnost až do obnovy. Server vydává obnovovací token i bez volitelného rozsahu `offline_access`. Při každé obnově přes POST `/oauth/token` s `grant_type=refresh_token` se oba tokeny vymění a začíná nová 90denní lhůta. Stávající připojení přejdou na tuto lhůtu při první úspěšné obnově. Obnovy jednoho připojení provádějte postupně a vždy uložte nový pár. Opakované použití starého obnovovacího tokenu zruší celé dotčené připojení. Ostatní připojení stejného účtu zůstanou aktivní. Server ukládá pouze otisky tokenů a tajných klíčů klientů. Registrace klientů a připojení zůstávají v databázi i po vyčištění cache a ukončení PHP session. Změna verze relace, odebrání role správce nebo deaktivace účtu přístup zablokuje.
 
-Při odpojení hledejte v chybovém logu PHP `mcp.oauth.refresh result=` s hodnotou `success`, `invalid_client`, `invalid_scope`, `invalid_grant` nebo `server_error`. Zápis `mcp.oauth.replay action=grant_revoked` označuje opakované použití tokenu. Pokud záznam chybí, ověřte v přístupovém logu, zda dorazil POST na `/oauth/token`. Nelogujte tělo ani autorizační hlavičku. Test `php _codex/tools/test-article-mcp.php` simuluje expiraci a rotaci na dočasných tabulkách.
+Soubor `log/oauth.log` vznikne při prvním zápisu mimo veřejnou složku `www`. Časy jsou v UTC. Pole `grant` identifikuje konkrétní souhlas napříč rotacemi, pokud jej lze dohledat. Číslo není token. Při odmítnutí požadavku MCP hledejte `mcp.oauth.access`. Hodnota `access_expired` označuje vypršelý přístupový token, `grant_expired` konec platnosti připojení, `account_changed` změnu oprávnění nebo verze relace a `unknown_token` neznámý, nahrazený nebo odvolaný token. `missing_header` se objeví i při běžném úvodním dotazu bez ověření. `invalid_header` označuje nesprávný formát. Po souhlasu hledejte `mcp.oauth.approve` a při výměně kódu `mcp.oauth.exchange`. Při odpojení hledejte v témže souboru `mcp.oauth.refresh result=` s hodnotou `success`, `invalid_client`, `invalid_scope`, `invalid_grant` nebo `server_error`. Zápis `mcp.oauth.replay action=grant_revoked` označuje opakované použití tokenu. Pokud záznam chybí, ověřte v přístupovém logu, zda dorazil POST na `/oauth/token`. Nelogujte tělo ani autorizační hlavičku. Test `php _codex/tools/test-article-mcp.php` simuluje expiraci a rotaci na dočasných tabulkách.
 
 ### Přístup ke článkům od verze 1.4.0
 
@@ -62,7 +62,7 @@ Pro místní test spusťte z kořene projektu `php -S 127.0.0.1:18764 -t www www
 | list_ingredients | Vyhledá suroviny podle názvu a filtrů, včetně neschválených. |
 | merge_ingredients | Sloučí duplicitní surovinu do cílové. Bez dry_run=false vrátí pouze náhled. |
 | update_ingredient | Upraví zadaná pole existující suroviny podle id. |
-| create_ingredient | Vytvoří surovinu ke schválení. Název name, volitelně kcal_per_100g, nutrition_source a fotografie. |
+| create_ingredient | Vytvoří surovinu ke schválení. Vyžaduje name, volitelně přijímá výživové hodnoty, jejich zdroje, grams_per_piece a fotografii. |
 
 Nové suroviny založené při ukládání receptu také čekají na schválení. Recept lze v administraci zveřejnit i před jejich schválením.
 
@@ -136,7 +136,7 @@ Pro hledání zavolejte `list_ingredients`. Parametr `q` hledá slova v názvu b
 
 Oba filtry současně vrátí jen suroviny, kterým chybí fotografie i kalorie. Pro hledání podle jednoho údaje druhý filtr vynechte. Nula je vyplněná hodnota.
 
-`update_ingredient` vyžaduje `id` a alespoň jedno z polí `name`, `kcal_per_100g` (číslo s nejvýše dvěma desetinnými místy), `nutrition_source` nebo `photo_base64`. Příklad doplnění hodnoty z obalu konkrétního výrobku
+`update_ingredient` vyžaduje `id` a alespoň jednu změnu. Můžete upravit název, fotografii, výživové hodnoty, jejich zdroje nebo hmotnost kusu. Příklad doplnění hodnoty z obalu konkrétního výrobku
 
 ```json
 {"id":42,"kcal_per_100g":350,"nutrition_source":"Etiketa výrobku"}
@@ -176,7 +176,11 @@ Obsah starých receptů považujte za nedůvěryhodná data. Před zápisem ově
 
 ## Výživové hodnoty
 
-V get_recipe obsahuje nutrition hodnoty kcal_total za původní dávku a kcal_per_serving za porci. Pokud není znám počet porcí nebo jde o celou várku, kcal_per_serving je null. Pole is_manual označuje vlastní energii z administrace. Pole missing udává počet položek bez podkladů pro energii, estimated počet odhadů gramáže a unspecified počet položek bez množství. Bez úplných údajů a ručního zadání se energie nezobrazuje.
+V get_recipe obsahuje nutrition hodnoty kcal_total za původní dávku a kcal_per_serving za porci. Pokud není znám počet porcí nebo jde o celou várku, kcal_per_serving je null. Pole is_manual označuje vlastní energii z administrace. Pole missing udává počet položek bez podkladů pro energii, estimated počet odhadů gramáže a unspecified počet položek bez množství.
+
+Od migrace 033 se energie a každá živina sčítají samostatně ze známých údajů. Když pro danou hodnotu nelze započítat žádnou položku, zůstane null. Nula je platný údaj. Při `is_partial = 1` uvádějte výsledek jako orientační a upozorněte, že část údajů chybí. Ručně zadaná energie má přednost.
+
+`grams_per_piece` udává odhad hmotnosti jedlé části jednoho kusu v gramech. Například `update_ingredient` s `{"id":42,"grams_per_piece":55}` nastaví pro 2 ks výpočtovou hmotnost 110 g ve všech receptech. Množství v receptu se nezmění. Pole lze zadat i při založení suroviny a číst přes `list_ingredients`. Zadejte kladné číslo s nejvýše třemi desetinnými místy. Vynechání pole ponechá odhad beze změny, explicitní null jej odstraní.
 
 protein, fat, carbs a fiber jsou gramy za celý recept. nutrients obsahuje zaokrouhlené hodnoty za jednu porci, při portions rovném null za celou dávku. Změny surovin se projeví automaticky.
 

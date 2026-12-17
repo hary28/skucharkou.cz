@@ -906,3 +906,55 @@ DEALLOCATE PREPARE db_update;
 
 INSERT IGNORE INTO article_paths (slug, article_id)
 SELECT slug, id FROM articles WHERE slug IS NOT NULL;
+
+-- 032 | Previous public recipe slugs point to the owner, never to another redirect.
+CREATE TABLE IF NOT EXISTS recipe_redirects (
+	slug VARCHAR(160) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+	recipe_id INT UNSIGNED NOT NULL,
+	KEY recipe_redirect_owner (recipe_id),
+	CONSTRAINT recipe_redirect_owner_fk FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Restore approved renames only. Never take over an active or ambiguous address.
+-- RecipeRevisionRepository writes compact JSON with the slug before nested items.
+-- Read only that scalar prefix on hosts without native JSON functions.
+INSERT IGNORE INTO recipe_redirects (slug, recipe_id)
+SELECT history.old_slug, MIN(history.recipe_id)
+FROM (
+	SELECT v.recipe_id,
+		SUBSTRING_INDEX(SUBSTRING(v.original, LOCATE('"slug":"', v.original) + 8), '"', 1) AS old_slug,
+		SUBSTRING_INDEX(SUBSTRING(v.proposal, LOCATE('"slug":"', v.proposal) + 8), '"', 1) AS new_slug
+	FROM recipe_revisions v
+	JOIN recipes r ON r.id = v.recipe_id
+	WHERE v.status = 'approved'
+		AND v.original REGEXP '^[{]([^{}]*,)?"slug":"[a-z0-9]+(-[a-z0-9]+)*"[,}]' AND RIGHT(v.original, 1) = '}'
+		AND v.proposal REGEXP '^[{]([^{}]*,)?"slug":"[a-z0-9]+(-[a-z0-9]+)*"[,}]' AND RIGHT(v.proposal, 1) = '}'
+) history
+WHERE history.old_slug <> history.new_slug
+	AND history.old_slug REGEXP '^[a-z0-9]+(-[a-z0-9]+)*$'
+	AND BINARY history.old_slug = BINARY LOWER(history.old_slug)
+	AND CHAR_LENGTH(history.old_slug) <= 160
+	AND NOT EXISTS (SELECT 1 FROM recipes current_recipe
+		WHERE BINARY current_recipe.slug = BINARY history.old_slug)
+GROUP BY history.old_slug
+HAVING COUNT(DISTINCT history.recipe_id) = 1;
+
+-- 033 | Sum each known nutrient independently. SUM stays NULL without any usable item.
+CREATE OR REPLACE SQL SECURITY INVOKER VIEW recipe_nutrition_totals AS
+SELECT r.id AS recipe_id, IF(r.nutrition_batch=0 AND r.servings>0,r.servings,NULL) AS portions,
+ r.kcal_override IS NOT NULL AS is_manual,
+ COUNT(n.recipe_id)-COUNT(n.grams*n.kcal_per_100g) AS missing,
+ SUM(n.estimated) AS estimated, SUM(n.unspecified) AS unspecified,
+ MAX(n.grams IS NULL OR n.kcal_per_100g IS NULL OR n.protein_per_100g IS NULL
+     OR n.fat_per_100g IS NULL OR n.carbs_per_100g IS NULL OR n.fiber_per_100g IS NULL) AS is_partial,
+ COALESCE(r.kcal_override,SUM(n.grams*n.kcal_per_100g)/100) AS kcal,
+ SUM(n.grams*n.protein_per_100g)/100 AS protein,
+ SUM(n.grams*n.fat_per_100g)/100 AS fat,
+ SUM(n.grams*n.carbs_per_100g)/100 AS carbs,
+ SUM(n.grams*n.fiber_per_100g)/100 AS fiber
+FROM recipes r LEFT JOIN recipe_nutrition_items n ON n.recipe_id=r.id
+GROUP BY r.id,r.nutrition_batch,r.servings,r.kcal_override;
+
+CREATE OR REPLACE SQL SECURITY INVOKER VIEW recipe_nutrition AS
+SELECT t.*, ROUND(kcal) AS kcal_total, ROUND(kcal/portions) AS kcal_per_serving
+FROM recipe_nutrition_totals t;

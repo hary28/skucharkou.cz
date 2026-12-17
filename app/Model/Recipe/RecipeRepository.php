@@ -8,6 +8,11 @@ use Nette\Database\Row;
 
 final class RecipeRepository
 {
+	private const LegacySlugs = [
+		'2530-babiccin-domaci-pernik' => 'babiccin-domaci-pernik',
+	];
+
+
 	public function __construct(private readonly Connection $database)
 	{
 	}
@@ -232,6 +237,34 @@ final class RecipeRepository
 	}
 
 
+	public function redirectSlug(string $slug): ?string
+	{
+		$target = $this->database->fetchField(
+			'SELECT r.slug FROM recipe_redirects d JOIN recipes r ON r.id = d.recipe_id
+			 WHERE d.slug = ? AND r.is_published = 1 AND r.slug <> ?', $slug, $slug,
+		);
+		if ($target !== null || !isset(self::LegacySlugs[$slug])) {
+			return $target;
+		}
+
+		// Recipes published before the redirect was registered have no history row.
+		return $this->database->fetchField(
+			'SELECT slug FROM recipes WHERE slug = ? AND is_published = 1
+			 AND NOT EXISTS (SELECT 1 FROM recipe_redirects WHERE slug = ?)',
+			self::LegacySlugs[$slug], $slug,
+		);
+	}
+
+
+	public function checkRedirectOwner(string $slug, ?int $id): void
+	{
+		$owner = $this->database->fetchField('SELECT recipe_id FROM recipe_redirects WHERE slug = ? FOR UPDATE', $slug);
+		if ($owner !== null && (int) $owner !== $id) {
+			throw new \DomainException('Tato adresa už přesměrovává na jiný recept. Zvolte jinou adresu.');
+		}
+	}
+
+
 	private function draftCategories(int $id): array
 	{
 		return array_column($this->database->fetchAll(
@@ -253,7 +286,9 @@ final class RecipeRepository
 	public function approveDraft(string $slug, string $version): void
 	{
 		$this->database->transaction(function () use ($slug, $version): void {
-			$recipe = $this->database->fetch('SELECT * FROM recipes WHERE slug = ? AND is_published = 0 FOR UPDATE', $slug);
+			$recipe = PhotoStorageService::expand('recipes', $this->database->fetch(
+				'SELECT * FROM recipes WHERE slug = ? AND is_published = 0 FOR UPDATE', $slug,
+			));
 			if (!$recipe || !hash_equals($this->draftVersion($recipe), $version)) {
 				throw new \DomainException('Recept se mezitím změnil. Zkontrolujte aktuální náhled.');
 			}
@@ -269,8 +304,24 @@ final class RecipeRepository
 				$this->database->query('INSERT INTO recipe_categories', ['recipe_id' => $id, 'category_id' => $categoryId]);
 			}
 			$this->database->query('UPDATE recipes SET is_published = 1 WHERE id = ?', $id);
+			$this->registerLegacyRedirect($id, $slug);
 			$this->syncImportStatus($id, true);
 		});
+	}
+
+
+	private function registerLegacyRedirect(int $id, string $slug): void
+	{
+		$legacy = array_search($slug, self::LegacySlugs, true);
+		if ($legacy === false) {
+			return;
+		}
+
+		$this->database->query(
+			'INSERT IGNORE INTO recipe_redirects (slug, recipe_id)
+			 SELECT ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM recipes WHERE slug = ?)',
+			$legacy, $id, $legacy,
+		);
 	}
 
 
@@ -358,8 +409,20 @@ final class RecipeRepository
 			if ($creating) {
 				$this->database->query('INSERT INTO recipes', $recipe + ['image_path' => '']);
 				$id = (int) $this->database->getInsertId();
-			} elseif (!$this->lockRecipe($id)) {
-				return null;
+			} else {
+				$current = $this->database->fetch('SELECT slug, is_published FROM recipes WHERE id = ? FOR UPDATE', $id);
+				if (!$current) {
+					return null;
+				}
+			}
+
+			if (isset($recipe['slug']) && ($creating || $current->slug !== $recipe['slug'])) {
+				$this->checkRedirectOwner($recipe['slug'], $id);
+				// Reverting to a previous slug makes it canonical again.
+				$this->database->query('DELETE FROM recipe_redirects WHERE slug = ? AND recipe_id = ?', $recipe['slug'], $id);
+				if (!$creating && $current->is_published) {
+					$this->database->query('INSERT INTO recipe_redirects', ['slug' => $current->slug, 'recipe_id' => $id]);
+				}
 			}
 
 			if ($categoryIds !== null) {
@@ -374,6 +437,9 @@ final class RecipeRepository
 			}
 			[$coverPath, $removed] = $this->saveGallery($id, $storePhotos($id), $photoPlan);
 			$this->database->query('UPDATE recipes SET ? WHERE id = ?', $recipe + ['image_path' => PhotoStorageService::filename('recipes', $id, $coverPath)], $id);
+			if (!empty($recipe['is_published'])) {
+				$this->registerLegacyRedirect($id, $recipe['slug'] ?? $current->slug);
+			}
 			if (!$creating && array_key_exists('is_published', $recipe)) {
 				$this->syncImportStatus($id, (bool) $recipe['is_published']);
 			}

@@ -7,12 +7,16 @@
 	{include 'recipeFavorite.latte', recipe: $recipe}
 	{include 'recipeMeta.latte', recipe: $recipe}
 	{ifset $missing}
-		<div class="note">
-			{if !empty($missing[$recipe->id])}
-				Chybí: {implode(', ', $missing[$recipe->id])}
-			{else}
-				Máte všechny suroviny
-			{/if}
+		{var $needed = $missing[$recipe->id] ?? []}
+		<div n:class="note, !$needed ? is-complete">
+			<svg class="ui-icon" aria-hidden="true"><use href="{('fridge')|svg}"></use></svg>
+			<span>
+				{if $needed}
+					<strong>Chybí:</strong> {implode(', ', $needed)}
+				{else}
+					<strong>Máte všechny suroviny</strong>
+				{/if}
+			</span>
 		</div>
 	{/ifset}
 </article>

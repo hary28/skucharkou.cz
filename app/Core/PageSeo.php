@@ -280,10 +280,10 @@ final class PageSeo
 		$row = $data['recipe'];
 		$energy = $data['nutrition'] ?? [];
 		$nutrition = null;
-		if (isset($energy['kcal_per_serving'])) {
+		if (isset($energy['kcal_per_serving']) && (empty($energy['missing']) || $energy['is_manual'])) {
 			$nutrition = ['@type' => 'NutritionInformation', 'calories' => $energy['kcal_per_serving'] . ' kcal'];
 			foreach (['protein' => 'proteinContent', 'fat' => 'fatContent', 'fiber' => 'fiberContent', 'carbs' => 'carbohydrateContent'] as $key => $property) {
-				if (isset($energy['nutrients'][$key])) {
+				if (empty($energy['is_partial']) && isset($energy['nutrients'][$key])) {
 					$nutrition[$property] = $energy['nutrients'][$key]['grams'] . ' g';
 				}
 			}
